@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/enterprise-validation.yml'
+      - 'Reliability_Lab_SRE_v1.0.zip'
 permissions:
   contents: read
 jobs:
@@ -58,14 +59,16 @@ jobs:
           const host=(await rpc('host.create',{host:'checkout-ci',groups:[{groupid:group}]})).hostids[0];
           const scenario=await rpc('httptest.create',{name:'Checkout',hostid:host,delay:'15s',steps:[{name:'Health',url:'http://checkout:8080/healthz',status_codes:'200',no:1}]});
           console.log('Created synthetic HTTP scenario '+scenario.httptestids[0]);
-          const limit=Date.now()+180000;let ok=false;
-          while(Date.now()<limit){const items=await rpc('item.get',{hostids:[host],output:['key_','lastvalue','lastclock'],search:{key_:'web.test.rspcode'}});if(items.some(i=>i.lastvalue==='200'&&Number(i.lastclock)>0)){ok=true;break;}await sleep(5000);}
-          if(!ok)throw Error('No successful Zabbix web scenario observed');console.log('Zabbix observed HTTP 200 from checkout');
+          const limit=Date.now()+240000;let ok=false;let observed=[];
+          while(Date.now()<limit){const items=await rpc('item.get',{hostids:[host],webitems:true,output:['key_','lastvalue','lastclock'],search:{key_:'web.test'}});observed=items;if(items.some(i=>i.key_.startsWith('web.test.rspcode')&&i.lastvalue==='200'&&Number(i.lastclock)>0)){ok=true;break;}await sleep(5000);}
+          if(!ok){console.log('Observed web items',JSON.stringify(observed));throw Error('No successful Zabbix web scenario observed');}console.log('Zabbix observed HTTP 200 from checkout');
           JS
       - name: Cleanup
         if: always()
         working-directory: lab
-        run: docker compose --profile zabbix down -v
+        run: |
+          docker compose --profile zabbix logs --tail=50 zabbix-server checkout
+          docker compose --profile zabbix down -v
   glpi:
     runs-on: ubuntu-latest
     timeout-minutes: 8
