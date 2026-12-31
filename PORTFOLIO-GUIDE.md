@@ -136,9 +136,24 @@ Independent project: Reliability Lab — SRE & Service Reliability Management. D
 
 - Native automated tests and controlled HTTP 503 drill: passed. [Native job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699780736).
 - Linux Docker Compose: all ten core services built/started; Checkout, Incident Hub, Prometheus, Alertmanager and Grafana reported ready. Actual Prometheus → Alertmanager → Incident Hub created, acknowledged and automatically resolved a ticket. Measured MTTD **83.747 s**, MTTA **0.337 s**, MTTR **300.005 s** (detection to resolution, includes rolling alert window). The full CI job failed after the incident lifecycle because Loki returned HTTP 503; Alloy returned ready; Tempo readiness not established. [Compose evidence](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699781302). This is a finding, not a green release gate.
-- Zabbix 7.0.33 API responded and created an HTTP scenario, but the test did not observe a successful sample. [Zabbix job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878501348/job/163701157383).
+- Zabbix 7.0.33 API responded and created an HTTP scenario, but the initial test did not observe a successful sample. After correcting web item polling, the rerun passed and observed HTTP 200. [Verified Zabbix job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879503304/job/163704473922).
 - GLPI returned the expected HTML at startup. Ticket API, CMDB relations and migrations are not verified. [Enterprise run](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878501348).
 - Pandora Open isolated vendor-manifest startup workflow: initial run failed due to a script escaping error; corrected rerun passed isolated startup. [Verified Pandora startup](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879145535). Event integration is not verified.
 - Long-lived cloud host, operational mail relay, real page delivery, Kubernetes rollout/HA, Loki log ingestion and Tempo trace query remain release gates. Public static simulation is intentionally not a production backend.
 
 Practice the reporting habit: record observed behavior, expected behavior, impact, investigation and next verification; never relabel partial success as a pass.
+## 13. Postmortem del ejercicio controlado (sin culpa)
+
+**Condición:** inyección deliberada de errores HTTP 503 en Checkout, durante una ejecución privada en GitHub Actions; alcance: tráfico sintético, sin datos ni transacciones reales. **Causa inmediata conocida:** modo de fallo intencional. No se extrapola a fallos del negocio.
+
+| Hito | UTC del 31/12/2026 |
+| --- | --- |
+| Alerta disparada y ticket creado | 01:25:04.008 |
+| Reconocimiento automatizado de prueba | 01:25:04.345 |
+| Alerta y ticket resueltos | 01:30:04.013 |
+
+Detección 83.747 s; reconocimiento 0.337 s; resolución desde detección 300.005 s. El reconocimiento automático en CI no representa la respuesta de una persona de guardia. La ventana de 5 minutos contribuye al retraso de resolución de la alerta, por lo que estos valores no deben confundirse con la duración exacta de la indisponibilidad de Checkout. Un solo ejercicio tampoco estima tendencias poblacionales de MTTR o MTBF.
+
+**Acciones del SRE Manager:** (1) medir por separado recuperación del servicio y cierre de alerta/ticket; (2) decidir con el equipo si el retraso de detección satisface el riesgo admitido, ajustar reglas y repetir; (3) revisar disponibilidad e ingestión Loki y consultas Tempo, no solo estado del contenedor; (4) comprobar integración de incidentes en GLPI, correlación del CI y notificaciones externas; (5) definir objetivos RTO/RPO y ensayar restauración del estado persistente. Cada acción requiere un propietario, criterio medible de aceptación y fecha de revisión; el cierre del incidente no implica cierre de las acciones de mejora.
+
+**Prueba Kubernetes:** se añadió un ensayo independiente de recuperación de una réplica en clúster temporal; consultar su estado y logs antes de afirmar una prueba aprobada. [Ejecución Kubernetes](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879853404). No es alta disponibilidad ante la pérdida de un nodo.
