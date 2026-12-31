@@ -1,0 +1,41 @@
+name: Pandora Open isolated smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pandora-validation.yml'
+permissions:
+  contents: read
+jobs:
+  pandora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Fetch reviewed upstream Compose manifest at pinned commit
+        run: |
+          mkdir -p pandora
+          cd pandora
+          curl --fail --silent --show-error --location https://raw.githubusercontent.com/pandorafms/pandora-open/160cde30286e0a959ebd9fb29b23d4532e43bd03/extra/docker/docker-compose.yml -o docker-compose.yml
+          sha256sum docker-compose.yml
+          password=$(openssl rand -hex 24)
+          sed -i "s/Pandor4_/$password/g" docker-compose.yml
+          sed -i -e 's/"3306:3306"/"127.0.0.1:3306:3306"/' -e 's/"8081:80"/"127.0.0.1:8081:80"/' -e 's/"41121:41121"/"127.0.0.1:41121:41121"/' -e 's/"162:162/udp"/"127.0.0.1:162:162/udp"/' -e 's/"9995:9995/udp"/"127.0.0.1:9995:9995/udp"/' docker-compose.yml
+          docker compose config --quiet
+          docker compose up -d
+      - name: Check Pandora console on isolated runner
+        working-directory: pandora
+        run: |
+          for i in $(seq 1 70); do
+            if curl -fsSL --max-time 5 http://127.0.0.1:8081/ -o /tmp/pandora.html && grep -qi pandora /tmp/pandora.html; then
+              docker compose ps
+              echo 'Pandora Open responded with application HTML (startup smoke test only)'
+              exit 0
+            fi
+            sleep 5
+          done
+          docker compose ps
+          exit 1
+      - name: Cleanup isolated resources
+        if: always()
+        working-directory: pandora
+        run: docker compose down -v
