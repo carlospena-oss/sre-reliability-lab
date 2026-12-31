@@ -13,7 +13,7 @@ Technical and interview guide: PORTFOLIO-GUIDE.md
 | Email-confirmation logic | Local isolated delivery-mock tests; no actual email sent |
 | Compose, Grafana, Prometheus, Loki, Tempo, Alertmanager | Configurations supplied; verify workflow and runtime evidence |
 | Zabbix, Pandora FMS, GLPI | Vendor integration templates / deployment instructions; runtime validation pending |
-| K3s | Manifests and deployment plan; not multi-node HA or validated cluster |
+| K3s | Ephemeral single-node K3s: Checkout two-replica deployment and pod recovery verified; no multi-node HA |
 | Public authenticated live backend | Not active; requires persistent HTTPS hosting and mail delivery |
 | Real SMS, push or phone paging | Not activated |
 
@@ -33,8 +33,8 @@ For full stack on supported Linux Docker host: review README first, ensure resou
 - Zabbix 7.0.33 API responded and created an HTTP scenario, but the initial test did not observe a successful sample. After correcting web item polling, the rerun passed and observed HTTP 200. [Verified Zabbix job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879503304/job/163704473922).
 - GLPI returned the expected HTML at startup. Ticket API, CMDB relations and migrations are not verified. [Enterprise run](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878501348).
 - Pandora Open isolated vendor-manifest startup workflow: initial run failed due to a script escaping error; corrected rerun passed isolated startup. [Verified Pandora startup](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879145535). Event integration is not verified.
-- Long-lived cloud host, operational mail relay, real page delivery, Kubernetes rollout/HA, Loki log ingestion and Tempo trace query remain release gates. Public static simulation is intentionally not a production backend.
+- Long-lived cloud host, operational mail relay, real page delivery, Kubernetes multi-node HA, Loki log ingestion and Tempo trace query remain release gates. Public static simulation is intentionally not a production backend.
 
 Practice the reporting habit: record observed behavior, expected behavior, impact, investigation and next verification; never relabel partial success as a pass.
 
-Kubernetes recovery exercise: [CI run](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879853404); verify actual result before citing.
+Kubernetes recovery exercise: passed — two replicas, HTTP 200 before/after deletion, 33 seconds to readiness. [CI run](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879853404). Single-node; not multi-node HA.
