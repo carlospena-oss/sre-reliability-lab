@@ -1,0 +1,45 @@
+name: Kubernetes checkout recovery exercise
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/kubernetes-validation.yml'
+      - 'Reliability_Lab_SRE_v1.0.zip'
+permissions:
+  contents: read
+jobs:
+  pod-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned k3d and build immutable test image
+        run: |
+          curl -fsSL https://github.com/k3d-io/k3d/releases/download/v5.8.3/k3d-linux-amd64 -o /tmp/k3d
+          echo 'dbaa79a76ace7f4ca230a1ff41dc7d8a5036a8ad0309e9c54f9bf3836dbe853e  /tmp/k3d' | sha256sum -c -
+          chmod +x /tmp/k3d
+          mkdir lab && unzip -q Reliability_Lab_SRE_v1.0.zip -d lab
+          docker build -t reliability-lab:local lab
+          /tmp/k3d cluster create sre-ci --servers 1 --agents 0 --wait --timeout 120s
+          /tmp/k3d image import reliability-lab:local -c sre-ci
+      - name: Deploy, validate two replicas and recover one deleted pod
+        run: |
+          kubectl create namespace reliability-lab
+          kubectl -n reliability-lab create secret generic checkout-secrets --from-literal=DEMO_TOKEN="$(openssl rand -hex 24)" --from-literal=ADMIN_TOKEN="$(openssl rand -hex 24)"
+          kubectl apply -f lab/k8s/checkout.yaml
+          kubectl -n reliability-lab rollout status deployment/checkout --timeout=120s
+          kubectl -n reliability-lab rollout status deployment/traffic --timeout=120s
+          kubectl -n reliability-lab get pods -o wide
+          kubectl -n reliability-lab exec deployment/traffic -- node -e "fetch('http://checkout:8080/healthz').then(r=>{if(!r.ok)process.exit(1);console.log('Checkout HTTP '+r.status)})"
+          pod=$(kubectl -n reliability-lab get pods -l app=checkout -o jsonpath='{.items[0].metadata.name}')
+          start=$(date +%s)
+          kubectl -n reliability-lab delete pod "$pod" --wait=true
+          kubectl -n reliability-lab rollout status deployment/checkout --timeout=120s
+          kubectl -n reliability-lab wait --for=condition=Ready pod -l app=checkout --timeout=120s
+          test "$(kubectl -n reliability-lab get deployment checkout -o jsonpath='{.status.readyReplicas}')" = 2
+          kubectl -n reliability-lab exec deployment/traffic -- node -e "fetch('http://checkout:8080/healthz').then(r=>{if(!r.ok)process.exit(1);console.log('Post-recovery HTTP '+r.status)})"
+          echo "Pod deletion-to-readiness: $(($(date +%s)-start)) seconds. Single-node cluster; no node HA or zero-downtime claim."
+      - name: Cleanup
+        if: always()
+        run: |
+          if test -x /tmp/k3d; then /tmp/k3d cluster delete sre-ci; fi
