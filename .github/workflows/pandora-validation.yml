@@ -19,7 +19,7 @@ jobs:
           sha256sum docker-compose.yml
           password=$(openssl rand -hex 24)
           sed -i "s/Pandor4_/$password/g" docker-compose.yml
-          sed -i -e 's/"3306:3306"/"127.0.0.1:3306:3306"/' -e 's/"8081:80"/"127.0.0.1:8081:80"/' -e 's/"41121:41121"/"127.0.0.1:41121:41121"/' -e 's/"162:162/udp"/"127.0.0.1:162:162/udp"/' -e 's/"9995:9995/udp"/"127.0.0.1:9995:9995/udp"/' docker-compose.yml
+          sed -i -e 's|"3306:3306"|"127.0.0.1:3306:3306"|' -e 's|"8081:80"|"127.0.0.1:8081:80"|' -e 's|"41121:41121"|"127.0.0.1:41121:41121"|' -e 's|"162:162/udp"|"127.0.0.1:162:162/udp"|' -e 's|"9995:9995/udp"|"127.0.0.1:9995:9995/udp"|' docker-compose.yml
           docker compose config --quiet
           docker compose up -d
       - name: Check Pandora console on isolated runner
