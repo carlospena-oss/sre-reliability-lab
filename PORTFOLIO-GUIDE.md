@@ -157,3 +157,25 @@ Detección 83.747 s; reconocimiento 0.337 s; resolución desde detección 300.00
 **Acciones del SRE Manager:** (1) medir por separado recuperación del servicio y cierre de alerta/ticket; (2) decidir con el equipo si el retraso de detección satisface el riesgo admitido, ajustar reglas y repetir; (3) revisar disponibilidad e ingestión Loki y consultas Tempo, no solo estado del contenedor; (4) comprobar integración de incidentes en GLPI, correlación del CI y notificaciones externas; (5) definir objetivos RTO/RPO y ensayar restauración del estado persistente. Cada acción requiere un propietario, criterio medible de aceptación y fecha de revisión; el cierre del incidente no implica cierre de las acciones de mejora.
 
 **Prueba Kubernetes:** ensayo aprobado en K3s temporal de un nodo con dos réplicas de Checkout. Se verificó HTTP 200 antes y después de eliminar un pod; las dos réplicas volvieron a Ready en 33 s. [Ejecución Kubernetes](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879853404). No es alta disponibilidad ante la pérdida de un nodo.
+## Interactive topology and portal access
+
+On the public portfolio, select each node under Architecture. Technology-specific nodes map to the following actual interfaces when the lab is provisioned. The public GitHub Pages site is not the live observability backend. All management interfaces remain private; the infrastructure layer is intentionally inert. Use an authorized SSH tunnel or private VPN, not Internet-exposed management ports. The browser stores no credentials for these links.
+
+| Tool | Private interface |
+|---|---|
+| Checkout API | http://127.0.0.1:8080/ |
+| Grafana | http://127.0.0.1:3000/ |
+| Prometheus | http://127.0.0.1:9090/ |
+| Alertmanager | http://127.0.0.1:9093/ |
+| Loki / Alloy | Grafana Explore, select Loki datasource; collector internal status remains private |
+| Tempo | Grafana Explore, select Tempo datasource |
+| Zabbix | http://127.0.0.1:8082/ |
+| Pandora FMS | http://127.0.0.1:8081/ (separate vendor deployment, use private tunnel) |
+| GLPI | http://127.0.0.1:8083/ |
+| Incident Hub | http://127.0.0.1:8090/console (read-only UI; enter private OPS_TOKEN from local environment) |
+
+Example private SSH forwarding (only to your authorized lab host): `ssh -N -L 8080:127.0.0.1:8080 -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 -L 8082:127.0.0.1:8082 -L 8083:127.0.0.1:8083 -L 8090:127.0.0.1:8090 lab-user@LAB_HOST`. Pandora uses its own host/tunnel port 8081. Do not share secrets. For eventual public portfolio access, use a dedicated staging tenant with email-verified access, read-only RBAC and sanitized data; do not publish privileged API tokens, administrative routes, internal IPs, or default credentials. Vendor SSO/authorization must be reviewed individually before enabling public user access. Prometheus and Alertmanager cannot be blindly published behind a shared login because they expose operational details and mutation endpoints. Prefer read-only Grafana dashboards for public users.
+
+### Follow-up: full Compose CI gate passed
+
+After adding bounded independent readiness retries, the third Linux Compose validation succeeded (30 December 2026, 22:43 local). Loki, Tempo and Alloy returned ready after the real alert lifecycle; the incident was resolved with detection 83.604 s, automated acknowledgement 0.461 s and resolution 300.004 s. This verifies readiness, not end-to-end log ingestion or trace queries. [Successful Compose job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879595838/job/163704778655).

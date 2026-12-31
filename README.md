@@ -38,3 +38,8 @@ For full stack on supported Linux Docker host: review README first, ensure resou
 Practice the reporting habit: record observed behavior, expected behavior, impact, investigation and next verification; never relabel partial success as a pass.
 
 Kubernetes recovery exercise: passed — two replicas, HTTP 200 before/after deletion, 33 seconds to readiness. [CI run](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879853404). Single-node; not multi-node HA.
+Interactive topology: https://carlospena-oss.github.io/sre-reliability-lab/?lang=es#architecture . Each component links to its actual **private** portal or the appropriate query interface in Grafana and CI evidence. The public page is static; loopback URLs require a running stack or authorized tunnel. Incident Hub read-only console is available on /console; OPS_TOKEN must be provided manually and is held only in page memory. Infrastructure has no portal links.
+
+### Follow-up: full Compose CI gate passed
+
+After adding bounded independent readiness retries, the third Linux Compose validation succeeded (30 December 2026, 22:43 local). Loki, Tempo and Alloy returned ready after the real alert lifecycle; the incident was resolved with detection 83.604 s, automated acknowledgement 0.461 s and resolution 300.004 s. This verifies readiness, not end-to-end log ingestion or trace queries. [Successful Compose job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879595838/job/163704778655).
