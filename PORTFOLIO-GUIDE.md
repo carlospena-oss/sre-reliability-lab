@@ -131,3 +131,14 @@ Production readiness review: ownership, dependency graph, runbooks, SLO, dashboa
 
 ## 12. What to publish on CV
 Independent project: Reliability Lab — SRE & Service Reliability Management. Designed and tested an instrumented synthetic service with automated incident lifecycle, persistent ticketing and a service dependency catalog; published a multilingual portfolio with reproducible test evidence and deployment configurations for cloud-native observability and enterprise ITSM. Do not claim global HA, verified production SLO, active cloud monitoring, real paging, verified email delivery or third-party integrations until evidence exists.
+
+## CI validation log — 30 December 2026 (Montevideo)
+
+- Native automated tests and controlled HTTP 503 drill: passed. [Native job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699780736).
+- Linux Docker Compose: all ten core services built/started; Checkout, Incident Hub, Prometheus, Alertmanager and Grafana reported ready. Actual Prometheus → Alertmanager → Incident Hub created, acknowledged and automatically resolved a ticket. Measured MTTD **83.747 s**, MTTA **0.337 s**, MTTR **300.005 s** (detection to resolution, includes rolling alert window). The full CI job failed after the incident lifecycle because Loki returned HTTP 503; Alloy returned ready; Tempo readiness not established. [Compose evidence](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699781302). This is a finding, not a green release gate.
+- Zabbix 7.0.33 API responded and created an HTTP scenario, but the test did not observe a successful sample. [Zabbix job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878501348/job/163701157383).
+- GLPI returned the expected HTML at startup. Ticket API, CMDB relations and migrations are not verified. [Enterprise run](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878501348).
+- Pandora Open isolated vendor-manifest startup workflow: initial run failed due to a script escaping error, corrected in the workflow. See [current runs](https://github.com/carlospena-oss/sre-reliability-lab/actions/workflows/pandora-validation.yml).
+- Long-lived cloud host, operational mail relay, real page delivery, Kubernetes rollout/HA, Loki log ingestion and Tempo trace query remain release gates. Public static simulation is intentionally not a production backend.
+
+Practice the reporting habit: record observed behavior, expected behavior, impact, investigation and next verification; never relabel partial success as a pass.
