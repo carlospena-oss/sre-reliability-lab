@@ -51,7 +51,7 @@ jobs:
         run: |
           docker compose ps
           node scripts/ci-smoke.mjs
-          docker compose exec -T checkout node -e "Promise.all(['http://loki:3100/ready','http://tempo:3200/ready','http://alloy:12345/-/ready'].map(async u=>{let r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);console.log(u+' ready')})).catch(e=>{console.error(e.message);process.exitCode=1})"
+          docker compose exec -T checkout node -e "Promise.allSettled(['http://loki:3100/ready','http://tempo:3200/ready','http://alloy:12345/-/ready'].map(async u=>{let last='';for(let i=0;i<12;i++){try{let r=await fetch(u,{signal:AbortSignal.timeout(5000)});last=r.status+' '+(await r.text()).slice(0,200);if(r.ok){console.log(u+' ready');return}}catch(e){last=e.message}await new Promise(r=>setTimeout(r,5000))}throw new Error(u+' '+last)})).then(results=>{for(const r of results)if(r.status==='rejected'){console.error(r.reason.message);process.exitCode=1}})"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -61,4 +61,6 @@ jobs:
       - name: Cleanup
         if: always()
         working-directory: lab
-        run: docker compose down -v
+        run: |
+          docker compose logs --tail=100 loki tempo alloy
+          docker compose down -v
