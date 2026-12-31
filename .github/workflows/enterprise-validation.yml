@@ -1,0 +1,96 @@
+name: Enterprise smoke tests and source publication
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/enterprise-validation.yml'
+permissions:
+  contents: read
+jobs:
+  publish-source:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish reviewed release source for browsing
+        run: |
+          mkdir -p source
+          unzip -q -o Reliability_Lab_SRE_v1.0.zip -d source
+          test ! -f source/.env
+          test ! -d source/data
+          git add source
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Publish browsable v1.0 source tree'
+          git push origin HEAD:main
+  zabbix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Bootstrap private monitoring
+        run: |
+          mkdir lab && unzip -q Reliability_Lab_SRE_v1.0.zip -d lab
+          cd lab
+          node scripts/init-env.mjs
+          docker compose --profile zabbix up -d --build checkout zabbix-web
+      - name: Verify Zabbix API and synthetic HTTP scenario
+        working-directory: lab
+        run: |
+          node --input-type=module <<'JS'
+          const url='http://127.0.0.1:8082/api_jsonrpc.php';
+          const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+          let auth='';
+          async function rpc(method,params={}) {
+            const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json-rpc',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(5000)});
+            const d=await r.json();if(d.error)throw Error(method+': '+d.error.message+' '+d.error.data);return d.result;
+          }
+          const deadline=Date.now()+240000;let version;
+          while(Date.now()<deadline){try{version=await rpc('apiinfo.version');auth=await rpc('user.login',{username:'Admin',password:'zabbix'});break;}catch{}await sleep(5000);}
+          if(!auth)throw Error('Zabbix startup or authentication failed');console.log('Zabbix API version '+version);
+          const group=(await rpc('hostgroup.create',{name:'Reliability Lab CI'})).groupids[0];
+          const host=(await rpc('host.create',{host:'checkout-ci',groups:[{groupid:group}]})).hostids[0];
+          const scenario=await rpc('httptest.create',{name:'Checkout',hostid:host,delay:'15s',steps:[{name:'Health',url:'http://checkout:8080/healthz',status_codes:'200',no:1}]});
+          console.log('Created synthetic HTTP scenario '+scenario.httptestids[0]);
+          const limit=Date.now()+180000;let ok=false;
+          while(Date.now()<limit){const items=await rpc('item.get',{hostids:[host],output:['key_','lastvalue','lastclock'],search:{key_:'web.test.rspcode'}});if(items.some(i=>i.lastvalue==='200'&&Number(i.lastclock)>0)){ok=true;break;}await sleep(5000);}
+          if(!ok)throw Error('No successful Zabbix web scenario observed');console.log('Zabbix observed HTTP 200 from checkout');
+          JS
+      - name: Cleanup
+        if: always()
+        working-directory: lab
+        run: docker compose --profile zabbix down -v
+  glpi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Bootstrap private GLPI
+        run: |
+          mkdir lab && unzip -q Reliability_Lab_SRE_v1.0.zip -d lab
+          cd lab
+          node scripts/init-env.mjs
+          docker compose --profile itsm up -d glpi
+      - name: Check GLPI HTTP startup (not ticket or CMDB integration)
+        working-directory: lab
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsSL --max-time 5 http://127.0.0.1:8083/ -o /tmp/glpi.html && grep -qi glpi /tmp/glpi.html; then
+              echo 'GLPI responded with application HTML'; exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: Cleanup
+        if: always()
+        working-directory: lab
+        run: docker compose --profile itsm down -v
