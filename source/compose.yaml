@@ -1,0 +1,143 @@
+name: reliability-lab
+services:
+  checkout:
+    build: .
+    environment:
+      DEMO_TOKEN: ${DEMO_TOKEN:?set DEMO_TOKEN}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?set ADMIN_TOKEN}
+      OTLP_URL: http://tempo:4318/v1/traces
+    ports: ['127.0.0.1:8080:8080']
+    volumes: [logs:/data/logs]
+    restart: unless-stopped
+  traffic:
+    build: .
+    command: ['node','app/traffic.mjs']
+    environment:
+      DEMO_TOKEN: ${DEMO_TOKEN:?set DEMO_TOKEN}
+    depends_on: [checkout]
+    restart: unless-stopped
+  incident-hub:
+    build: .
+    command: ['node','ops/server.mjs']
+    environment:
+      OPS_DATA: /data/ops
+      OPS_TOKEN: ${OPS_TOKEN:?set OPS_TOKEN}
+      WEBHOOK_TOKEN: ${WEBHOOK_TOKEN:?set WEBHOOK_TOKEN}
+    volumes: [ops:/data/ops]
+    ports: ['127.0.0.1:8090:8090']
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ['--config.file=/etc/prometheus/prometheus.yml','--storage.tsdb.retention.time=7d','--storage.tsdb.retention.size=1GB']
+    volumes: ['./observability/prometheus:/etc/prometheus:ro','prometheus:/prometheus']
+    ports: ['127.0.0.1:9090:9090']
+    restart: unless-stopped
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    volumes: ['./observability/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro','./data/alert-token:/run/secrets/webhook:ro','alertmanager:/alertmanager']
+    command: ['--config.file=/etc/alertmanager/alertmanager.yml','--storage.path=/alertmanager']
+    ports: ['127.0.0.1:9093:9093']
+    restart: unless-stopped
+  blackbox:
+    image: prom/blackbox-exporter:v0.26.0
+    volumes: ['./observability/blackbox/config.yml:/config/blackbox.yml:ro']
+    command: ['--config.file=/config/blackbox.yml']
+    restart: unless-stopped
+  grafana:
+    image: grafana/grafana:12.1.1
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?set GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+    ports: ['127.0.0.1:3000:3000']
+    volumes: ['grafana:/var/lib/grafana','./observability/grafana/provisioning:/etc/grafana/provisioning:ro','./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro']
+    restart: unless-stopped
+  loki:
+    image: grafana/loki:3.5.3
+    command: ['-config.file=/etc/loki/config.yml']
+    volumes: ['./observability/loki/config.yml:/etc/loki/config.yml:ro','loki:/loki']
+    restart: unless-stopped
+  alloy:
+    image: grafana/alloy:v1.10.2
+    command: ['run','--storage.path=/var/lib/alloy/data','--server.http.listen-addr=0.0.0.0:12345','/etc/alloy/config.alloy']
+    volumes: ['./observability/alloy/config.alloy:/etc/alloy/config.alloy:ro','logs:/data/logs:ro','alloy:/var/lib/alloy/data']
+    restart: unless-stopped
+  tempo:
+    image: grafana/tempo:2.8.2
+    command: ['-config.file=/etc/tempo/config.yml']
+    volumes: ['./observability/tempo/config.yml:/etc/tempo/config.yml:ro','tempo:/var/tempo']
+    restart: unless-stopped
+  node-exporter:
+    profiles: [host]
+    image: prom/node-exporter:v1.9.1
+    pid: host
+    volumes: ['/:/host:ro,rslave']
+    command: ['--path.rootfs=/host']
+    restart: unless-stopped
+  zabbix-db:
+    profiles: [zabbix]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${ZABBIX_DB_PASSWORD:-unused}
+      POSTGRES_DB: zabbix
+    volumes: [zabbix-db:/var/lib/postgresql/data]
+    restart: unless-stopped
+  zabbix-server:
+    profiles: [zabbix]
+    image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+    environment:
+      DB_SERVER_HOST: zabbix-db
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${ZABBIX_DB_PASSWORD:-unused}
+      POSTGRES_DB: zabbix
+    depends_on: [zabbix-db]
+    restart: unless-stopped
+  zabbix-web:
+    profiles: [zabbix]
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+    environment:
+      DB_SERVER_HOST: zabbix-db
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${ZABBIX_DB_PASSWORD:-unused}
+      POSTGRES_DB: zabbix
+      ZBX_SERVER_HOST: zabbix-server
+      PHP_TZ: America/Montevideo
+    ports: ['127.0.0.1:8082:8080']
+    depends_on: [zabbix-server]
+    restart: unless-stopped
+  glpi-db:
+    profiles: [itsm]
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: glpi
+      MARIADB_USER: glpi
+      MARIADB_PASSWORD: ${GLPI_DB_PASSWORD:-unused}
+      MARIADB_ROOT_PASSWORD: ${GLPI_ROOT_PASSWORD:-unused}
+    volumes: [glpi-db:/var/lib/mysql]
+    restart: unless-stopped
+  glpi:
+    profiles: [itsm]
+    image: glpi/glpi:11.0.0
+    environment:
+      GLPI_DB_HOST: glpi-db
+      GLPI_DB_PORT: 3306
+      GLPI_DB_NAME: glpi
+      GLPI_DB_USER: glpi
+      GLPI_DB_PASSWORD: ${GLPI_DB_PASSWORD:-unused}
+    volumes: [glpi:/var/glpi]
+    ports: ['127.0.0.1:8083:80']
+    depends_on: [glpi-db]
+    restart: unless-stopped
+volumes:
+  logs: {}
+  ops: {}
+  prometheus: {}
+  alertmanager: {}
+  grafana: {}
+  loki: {}
+  alloy: {}
+  tempo: {}
+  zabbix-db: {}
+  glpi-db: {}
+  glpi: {}

@@ -1,0 +1,13 @@
+name: Validate SRE lab
+on: [push, pull_request]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: node --test tests/lab.test.mjs
+      - run: node scripts/init-env.mjs && docker compose config --quiet
+      - run: docker compose build
+      - run: docker run --rm -v "${{ github.workspace }}/observability/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml

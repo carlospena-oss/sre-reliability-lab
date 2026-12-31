@@ -1,0 +1,33 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: checkout
+  namespace: reliability-lab
+  labels: {release: monitoring}
+spec:
+  selector:
+    matchLabels: {app: checkout}
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: checkout-slo
+  namespace: reliability-lab
+  labels: {release: monitoring}
+spec:
+  groups:
+    - name: checkout.rules
+      rules:
+        - record: checkout:requests:rate5m
+          expr: sum(rate(http_requests_total{namespace="reliability-lab",route="/api/orders",status=~"201|5.."}[5m]))
+        - record: checkout:errors:ratio5m
+          expr: (sum(rate(http_requests_total{namespace="reliability-lab",route="/api/orders",status=~"5.."}[5m])) or 0 * checkout:requests:rate5m) / checkout:requests:rate5m
+        - alert: CheckoutErrorRate
+          expr: checkout:errors:ratio5m > 0.05 and checkout:requests:rate5m > 0.02
+          for: 45s
+          labels: {severity: critical, service: checkout}
+          annotations: {summary: 'Checkout error rate exceeds demo threshold'}

@@ -1,0 +1,9 @@
+// GLPI legacy REST API: creates a ticket then links it to an existing incident.
+// Run only after enabling API, assigning a least-privilege user and configuring tokens.
+const id=process.argv[2],base=process.env.GLPI_API_URL,hub=process.env.HUB_URL||'http://127.0.0.1:8090';
+if(!/^\d+$/.test(id||'')||!base||!process.env.GLPI_APP_TOKEN||!process.env.GLPI_USER_TOKEN||!process.env.OPS_TOKEN)throw new Error('Set GLPI_API_URL, GLPI_APP_TOKEN, GLPI_USER_TOKEN, OPS_TOKEN; pass incident ID');
+const auth={Authorization:`Bearer ${process.env.OPS_TOKEN}`,'Content-Type':'application/json'};
+const ir=await fetch(`${hub}/incidents/${id}`,{headers:auth});if(!ir.ok)throw new Error('Incident lookup failed');const incident=await ir.json();if(incident.external_ticket)throw new Error('Incident already linked');
+const h={'App-Token':process.env.GLPI_APP_TOKEN,Authorization:`user_token ${process.env.GLPI_USER_TOKEN}`,'Content-Type':'application/json'};
+const sr=await fetch(`${base}/initSession`,{headers:h});if(!sr.ok)throw new Error('GLPI session failed');const {session_token}=await sr.json();const headers={'App-Token':h['App-Token'],'Session-Token':session_token,'Content-Type':'application/json'};
+try{const r=await fetch(`${base}/Ticket`,{method:'POST',headers,body:JSON.stringify({input:{name:`[INC-${id}] ${incident.title}`,content:`Service: ${incident.service}\nSeverity: ${incident.severity}\nOpened: ${incident.opened}`,type:1,urgency:incident.severity==='critical'?5:3,impact:3}})});if(!r.ok)throw new Error('Ticket creation failed');const t=await r.json();if(!t.id)throw new Error('Missing ticket id');console.log(`Created GLPI ticket ${t.id}; if link fails, record this ID manually.`);const link=await fetch(`${hub}/incidents/${id}/ticket`,{method:'POST',headers:auth,body:JSON.stringify({ticket:`GLPI-${t.id}`})});if(!link.ok)throw new Error('Ticket created but link failed; do not retry blindly');}finally{await fetch(`${base}/killSession`,{headers}).catch(()=>{});}

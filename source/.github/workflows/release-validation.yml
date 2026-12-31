@@ -1,0 +1,64 @@
+name: Validate Reliability Lab release
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Reliability_Lab_SRE_v1.0.zip'
+      - '.github/workflows/release-validation.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Extract release
+        run: mkdir lab && unzip -q Reliability_Lab_SRE_v1.0.zip -d lab
+      - name: Native tests and controlled drill
+        working-directory: lab
+        run: |
+          node --test tests/*.test.mjs
+          node scripts/init-env.mjs
+          node scripts/local-lab.mjs --drill
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-drill
+          path: lab/portfolio/evidence/native-drill.json
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Extract release
+        run: mkdir lab && unzip -q Reliability_Lab_SRE_v1.0.zip -d lab
+      - name: Validate and start core stack
+        working-directory: lab
+        run: |
+          node scripts/init-env.mjs
+          docker compose config --quiet
+          docker compose build
+          docker run --rm -v "$PWD/observability/prometheus:/etc/prometheus:ro" --entrypoint promtool prom/prometheus:v3.5.0 check config /etc/prometheus/prometheus.yml
+          docker compose up -d
+      - name: Verify telemetry endpoints and real alert lifecycle
+        working-directory: lab
+        run: |
+          docker compose ps
+          node scripts/ci-smoke.mjs
+          docker compose exec -T checkout node -e "Promise.all(['http://loki:3100/ready','http://tempo:3200/ready','http://alloy:12345/-/ready'].map(async u=>{let r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);console.log(u+' ready')})).catch(e=>{console.error(e.message);process.exitCode=1})"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: compose-drill
+          path: lab/ci-evidence/compose-drill.json
+          if-no-files-found: ignore
+      - name: Cleanup
+        if: always()
+        working-directory: lab
+        run: docker compose down -v

@@ -1,0 +1,6 @@
+CI_ID,Name,Type,Owner,Criticality,Environment,Depends_On,Monitoring,Status
+SVC-001,Checkout, Business service,Platform/SRE,Tier 1,Lab,CI-001,Prometheus/Blackbox,Planned inventory
+CI-001,Checkout runtime,Application,Platform/SRE,Tier 1,Lab,VM-001,Prometheus/Loki/Tempo,Planned inventory
+VM-001,Primary Linux host,Compute,Infrastructure,Tier 1,Lab,,Node exporter/Zabbix/Pandora,Planned inventory
+SVC-002,Incident Hub,Support service,Service Ops,Tier 2,Lab,VM-001,Blackbox,Planned inventory
+CI-002,GLPI,ITSM/CMDB,Service Ops,Tier 2,Lab,VM-001,Zabbix,Planned inventory

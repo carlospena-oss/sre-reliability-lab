@@ -1,0 +1,11 @@
+local.file_match "checkout" {
+  path_targets = [{"__path__" = "/data/logs/checkout.jsonl", "service" = "checkout"}]
+  sync_period = "5s"
+}
+loki.source.file "checkout" {
+  targets = local.file_match.checkout.targets
+  forward_to = [loki.write.local.receiver]
+}
+loki.write "local" {
+  endpoint { url = "http://loki:3100/loki/api/v1/push" }
+}

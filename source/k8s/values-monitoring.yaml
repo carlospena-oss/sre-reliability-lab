@@ -1,0 +1,15 @@
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    retentionSize: 1GB
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
+    ruleSelectorNilUsesHelmValues: false
+    ruleNamespaceSelector: {}
+    resources:
+      requests: {cpu: 200m, memory: 512Mi}
+      limits: {memory: 1500Mi}
+grafana:
+  service: {type: ClusterIP}
+alertmanager:
+  service: {type: ClusterIP}

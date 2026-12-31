@@ -1,0 +1,29 @@
+groups:
+  - name: checkout-slo
+    rules:
+      - record: checkout:requests:rate5m
+        expr: sum(rate(http_requests_total{route="/api/orders",status=~"201|5.."}[5m]))
+      - record: checkout:errors:ratio5m
+        expr: (sum(rate(http_requests_total{route="/api/orders",status=~"5.."}[5m])) or 0 * checkout:requests:rate5m) / checkout:requests:rate5m
+      - record: checkout:latency:p95_5m
+        expr: histogram_quantile(0.95,sum by(le)(rate(http_request_duration_seconds_bucket{route="/api/orders",status="201"}[5m])))
+      - alert: CheckoutErrorRate
+        expr: checkout:errors:ratio5m > 0.05 and checkout:requests:rate5m > 0.02
+        for: 45s
+        labels: {severity: critical, service: checkout}
+        annotations: {summary: 'Checkout error rate exceeds 5%', description: 'Observed server-side error ratio over 5 minutes; see RB-001.'}
+      - alert: CheckoutLatency
+        expr: checkout:latency:p95_5m > 0.5
+        for: 45s
+        labels: {severity: warning, service: checkout}
+        annotations: {summary: 'Checkout p95 latency above 500 ms', description: 'Investigate checkout latency; see RB-001.'}
+      - alert: EndpointDown
+        expr: probe_success{job="blackbox"} == 0
+        for: 45s
+        labels: {severity: critical, service: endpoint}
+        annotations: {summary: 'Synthetic HTTP health probe failing', description: 'Inspect service, DNS and network.'}
+      - alert: CheckoutScrapeMissing
+        expr: up{job="checkout"} == 0
+        for: 45s
+        labels: {severity: warning, service: checkout}
+        annotations: {summary: 'Checkout metrics unavailable'}
