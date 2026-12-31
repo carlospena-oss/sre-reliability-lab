@@ -93,7 +93,7 @@ spec:
           volumeMounts: [{name: code, mountPath: /opt/lab, readOnly: true},{name: incidents, mountPath: /data/ops}]
       volumes:
         - name: code
-          configMap: {name: lab-code, items: [{key: incident.mjs, path: ops/server.mjs}]}
+          configMap: {name: lab-code, items: [{key: incident.mjs, path: ops/server.mjs},{key: console.html, path: ops/console.html}]}
         - name: incidents
           persistentVolumeClaim: {claimName: incident-data}
 ---

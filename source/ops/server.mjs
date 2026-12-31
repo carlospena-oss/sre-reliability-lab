@@ -1,6 +1,6 @@
 import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { timingSafeEqual } from 'node:crypto';
 const dir=process.env.OPS_DATA||'./data/ops';mkdirSync(dir,{recursive:true});
 const db=new DatabaseSync(`${dir}/incidents.db`);
@@ -33,6 +33,7 @@ setInterval(()=>{for(const i of db.prepare("SELECT * FROM incidents WHERE state=
 const cmdb=[{id:'SVC-001',name:'Checkout API',type:'business-service',owner:'SRE / Platform',tier:1,dependencies:['CI-001'],slo:'99.9% successful requests'},{id:'CI-001',name:'Checkout runtime',type:'application',owner:'Platform',dependencies:['CI-002']},{id:'CI-002',name:'Container host',type:'compute',owner:'Infrastructure',dependencies:[]},{id:'SVC-002',name:'Incident Hub',type:'support-service',owner:'Service Operations',dependencies:['CI-002']}];
 for(const ci of cmdb)db.prepare('INSERT OR IGNORE INTO configuration_items(id,document) VALUES(?,?)').run(ci.id,JSON.stringify(ci));
 const server=http.createServer(async(req,res)=>{const path=new URL(req.url,'http://localhost').pathname;try{
+ if(path==='/console'&&req.method==='GET'){const html=readFileSync(new URL('./console.html',import.meta.url));res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"});return res.end(html);}
  if(path==='/healthz')return send(res,200,{status:'ok'});
  if(path.startsWith('/hooks/')&&req.method==='POST'){
    if(!equal(req.headers['x-webhook-token'],webhook)&&!equal(req.headers.authorization,webhook?'Bearer '+webhook:''))return send(res,403,{error:'Forbidden'});
@@ -54,3 +55,4 @@ const server=http.createServer(async(req,res)=>{const path=new URL(req.url,'http
  return send(res,404,{error:'Not found'});
  }catch(e){console.error('request error',e.message);return send(res,400,{error:'Invalid request'});}});
 server.listen(Number(process.env.PORT||8090),process.env.BIND_HOST||'0.0.0.0',()=>console.log('Incident Hub listening'));
+

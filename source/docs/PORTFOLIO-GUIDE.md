@@ -136,9 +136,46 @@ Independent project: Reliability Lab — SRE & Service Reliability Management. D
 
 - Native automated tests and controlled HTTP 503 drill: passed. [Native job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699780736).
 - Linux Docker Compose: all ten core services built/started; Checkout, Incident Hub, Prometheus, Alertmanager and Grafana reported ready. Actual Prometheus → Alertmanager → Incident Hub created, acknowledged and automatically resolved a ticket. Measured MTTD **83.747 s**, MTTA **0.337 s**, MTTR **300.005 s** (detection to resolution, includes rolling alert window). The full CI job failed after the incident lifecycle because Loki returned HTTP 503; Alloy returned ready; Tempo readiness not established. [Compose evidence](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699781302). This is a finding, not a green release gate.
-- Zabbix 7.0.33 API responded and created an HTTP scenario, but the test did not observe a successful sample. [Zabbix job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878501348/job/163701157383).
+- Zabbix 7.0.33 API responded and created an HTTP scenario, but the initial test did not observe a successful sample. After correcting web item polling, the rerun passed and observed HTTP 200. [Verified Zabbix job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879503304/job/163704473922).
 - GLPI returned the expected HTML at startup. Ticket API, CMDB relations and migrations are not verified. [Enterprise run](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878501348).
-- Pandora Open isolated vendor-manifest startup workflow: initial run failed due to a script escaping error, corrected in the workflow. See [current runs](https://github.com/carlospena-oss/sre-reliability-lab/actions/workflows/pandora-validation.yml).
-- Long-lived cloud host, operational mail relay, real page delivery, Kubernetes rollout/HA, Loki log ingestion and Tempo trace query remain release gates. Public static simulation is intentionally not a production backend.
+- Pandora Open isolated vendor-manifest startup workflow: initial run failed due to a script escaping error; corrected rerun passed isolated startup. [Verified Pandora startup](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879145535). Event integration is not verified.
+- Long-lived cloud host, operational mail relay, real page delivery, Kubernetes multi-node HA, Loki log ingestion and Tempo trace query remain release gates. Public static simulation is intentionally not a production backend.
 
 Practice the reporting habit: record observed behavior, expected behavior, impact, investigation and next verification; never relabel partial success as a pass.
+## 13. Postmortem del ejercicio controlado (sin culpa)
+
+**Condición:** inyección deliberada de errores HTTP 503 en Checkout, durante una ejecución privada en GitHub Actions; alcance: tráfico sintético, sin datos ni transacciones reales. **Causa inmediata conocida:** modo de fallo intencional. No se extrapola a fallos del negocio.
+
+| Hito | UTC del 31/12/2026 |
+| --- | --- |
+| Alerta disparada y ticket creado | 01:25:04.008 |
+| Reconocimiento automatizado de prueba | 01:25:04.345 |
+| Alerta y ticket resueltos | 01:30:04.013 |
+
+Detección 83.747 s; reconocimiento 0.337 s; resolución desde detección 300.005 s. El reconocimiento automático en CI no representa la respuesta de una persona de guardia. La ventana de 5 minutos contribuye al retraso de resolución de la alerta, por lo que estos valores no deben confundirse con la duración exacta de la indisponibilidad de Checkout. Un solo ejercicio tampoco estima tendencias poblacionales de MTTR o MTBF.
+
+**Acciones del SRE Manager:** (1) medir por separado recuperación del servicio y cierre de alerta/ticket; (2) decidir con el equipo si el retraso de detección satisface el riesgo admitido, ajustar reglas y repetir; (3) revisar disponibilidad e ingestión Loki y consultas Tempo, no solo estado del contenedor; (4) comprobar integración de incidentes en GLPI, correlación del CI y notificaciones externas; (5) definir objetivos RTO/RPO y ensayar restauración del estado persistente. Cada acción requiere un propietario, criterio medible de aceptación y fecha de revisión; el cierre del incidente no implica cierre de las acciones de mejora.
+
+**Prueba Kubernetes:** ensayo aprobado en K3s temporal de un nodo con dos réplicas de Checkout. Se verificó HTTP 200 antes y después de eliminar un pod; las dos réplicas volvieron a Ready en 33 s. [Ejecución Kubernetes](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879853404). No es alta disponibilidad ante la pérdida de un nodo.
+## Interactive topology and portal access
+
+On the public portfolio, select each node under Architecture. Technology-specific nodes map to the following actual interfaces when the lab is provisioned. The public GitHub Pages site is not the live observability backend. All management interfaces remain private; the infrastructure layer is intentionally inert. Use an authorized SSH tunnel or private VPN, not Internet-exposed management ports. The browser stores no credentials for these links.
+
+| Tool | Private interface |
+|---|---|
+| Checkout API | http://127.0.0.1:8080/ |
+| Grafana | http://127.0.0.1:3000/ |
+| Prometheus | http://127.0.0.1:9090/ |
+| Alertmanager | http://127.0.0.1:9093/ |
+| Loki / Alloy | Grafana Explore, select Loki datasource; collector internal status remains private |
+| Tempo | Grafana Explore, select Tempo datasource |
+| Zabbix | http://127.0.0.1:8082/ |
+| Pandora FMS | http://127.0.0.1:8081/ (separate vendor deployment, use private tunnel) |
+| GLPI | http://127.0.0.1:8083/ |
+| Incident Hub | http://127.0.0.1:8090/console (read-only UI; enter private OPS_TOKEN from local environment) |
+
+Example private SSH forwarding (only to your authorized lab host): `ssh -N -L 8080:127.0.0.1:8080 -L 3000:127.0.0.1:3000 -L 9090:127.0.0.1:9090 -L 9093:127.0.0.1:9093 -L 8082:127.0.0.1:8082 -L 8083:127.0.0.1:8083 -L 8090:127.0.0.1:8090 lab-user@LAB_HOST`. Pandora uses its own host/tunnel port 8081. Do not share secrets. For eventual public portfolio access, use a dedicated staging tenant with email-verified access, read-only RBAC and sanitized data; do not publish privileged API tokens, administrative routes, internal IPs, or default credentials. Vendor SSO/authorization must be reviewed individually before enabling public user access. Prometheus and Alertmanager cannot be blindly published behind a shared login because they expose operational details and mutation endpoints. Prefer read-only Grafana dashboards for public users.
+
+### Follow-up: full Compose CI gate passed
+
+After adding bounded independent readiness retries, the third Linux Compose validation succeeded (30 December 2026, 22:43 local). Loki, Tempo and Alloy returned ready after the real alert lifecycle; the incident was resolved with detection 83.604 s, automated acknowledgement 0.461 s and resolution 300.004 s. This verifies readiness, not end-to-end log ingestion or trace queries. [Successful Compose job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879595838/job/163704778655).

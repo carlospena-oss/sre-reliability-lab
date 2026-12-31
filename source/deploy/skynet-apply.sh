@@ -14,7 +14,7 @@ tmp=$(mktemp)
 trap 'rm -f -- "$tmp"' EXIT
 for key in DEMO_TOKEN ADMIN_TOKEN OPS_TOKEN WEBHOOK_TOKEN; do printf '%s=%s\n' "$key" "$(openssl rand -hex 24)" >> "$tmp"; done
 "${K[@]}" -n "$ns" create secret generic lab-secrets --from-env-file="$tmp"
-"${K[@]}" -n "$ns" create configmap lab-code --from-file=server.mjs=app/server.mjs --from-file=email-auth.mjs=app/email-auth.mjs --from-file=index.html=web/index.html --from-file=incident.mjs=ops/server.mjs --from-file=probe.mjs=scripts/local-probe.mjs
+"${K[@]}" -n "$ns" create configmap lab-code --from-file=server.mjs=app/server.mjs --from-file=email-auth.mjs=app/email-auth.mjs --from-file=index.html=web/index.html --from-file=incident.mjs=ops/server.mjs --from-file=console.html=ops/console.html --from-file=probe.mjs=scripts/local-probe.mjs
 "${K[@]}" apply --dry-run=server -f k8s/skynet-lite.yaml >/dev/null
 "${K[@]}" apply -f k8s/skynet-lite.yaml
 for name in checkout incident-hub synthetic-probe; do "${K[@]}" -n "$ns" rollout status deployment/"$name" --timeout=180s; done

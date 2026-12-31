@@ -14,6 +14,7 @@ const post=(url,token,data)=>fetch(url,{method:'POST',headers:{Authorization:`Be
 const get=(url,token)=>fetch(url,{headers:{Authorization:`Bearer ${token}`}});
 test('checkout + monitoring + authenticated fault injection + incident lifecycle',async()=>{try{
  await Promise.all([wait(base+'/healthz'),wait(hub+'/healthz')]);
+ const consoleResponse=await fetch(hub+'/console');assert.equal(consoleResponse.status,200);assert.match(await consoleResponse.text(),/Read-only operations console/);assert.equal((await fetch(hub+'/incidents')).status,403);
  assert.equal((await post(base+'/api/orders','bad',{sku:'A',quantity:1})).status,401);
  assert.equal((await post(base+'/api/orders','test-demo',{sku:'A',quantity:1})).status,201);
  assert.equal((await post(base+'/admin/fault','bad',{mode:'error'})).status,403);
@@ -39,3 +40,4 @@ test('checkout + monitoring + authenticated fault injection + incident lifecycle
  const kpis=await(await get(hub+'/kpis','test-ops')).json();assert.equal(kpis.resolved,1);assert.ok(kpis.mttr_seconds>=0);
  assert.equal((await get(hub+'/cmdb','bad')).status,403);assert.equal((await get(hub+'/cmdb','test-ops')).status,200);
  }finally{checkout.kill();ops.kill();await new Promise(r=>setTimeout(r,300));try{rmSync(data,{recursive:true,force:true});}catch{}}});
+

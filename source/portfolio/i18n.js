@@ -200,9 +200,9 @@ Object.assign(lexicon,{
     "Observabilidad cloud native e ITSM",
     "Observabilidade cloud native e ITSM"
   ],
-  "Compose and K3s configuration, Grafana, Prometheus, Loki, Tempo, Zabbix, Pandora FMS and GLPI integration. Vendor runtime validation remains pending.": [
-    "Configuración Compose y K3s, Grafana, Prometheus, Loki, Tempo, Zabbix, Pandora FMS e integración GLPI. Sigue pendiente la validación de las herramientas en ejecución.",
-    "Configuração Compose e K3s, Grafana, Prometheus, Loki, Tempo, Zabbix, Pandora FMS e integração GLPI. A validação das ferramentas em execução segue pendente."
+  "CI verified the alert-to-ticket lifecycle, Zabbix HTTP checks and Kubernetes pod recovery (33 s); GLPI and Pandora started. Loki, Tempo and Alloy reported ready; log/trace queries and full integrations remain release gates.": [
+    "CI verificó el flujo alerta-ticket, las sondas HTTP de Zabbix y la recuperación de un pod Kubernetes (33 s); GLPI y Pandora iniciaron. Loki, Tempo y Alloy disponibles; consultas de logs/trazas e integraciones completas pendientes.",
+    "CI validou o fluxo alerta-chamado, as sondas HTTP do Zabbix e a recuperação de um pod Kubernetes (33 s); GLPI e Pandora iniciaram. Loki, Tempo e Alloy disponíveis; consultas de logs/traces e integrações completas pendentes."
   ],
   "Local tests only": [
     "Solo pruebas locales",
