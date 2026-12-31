@@ -1,0 +1,21 @@
+{$PUBLIC_DOMAIN} {
+  @order path /api/orders
+  handle @order {
+    reverse_proxy 127.0.0.1:8080 {
+      header_up -Authorization
+    }
+  }
+  @public path / /healthz /api/status /api/auth/config /api/auth/register /api/auth/verify /api/auth/logout
+  handle @public {
+    reverse_proxy 127.0.0.1:8080
+  }
+  handle {
+    respond "Not found" 404
+  }
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy no-referrer
+    X-Frame-Options DENY
+    Cache-Control no-store
+  }
+}

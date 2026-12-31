@@ -54,7 +54,7 @@ spec:
         - name: code
           configMap:
             name: lab-code
-            items: [{key: server.mjs, path: app/server.mjs},{key: index.html, path: web/index.html}]
+            items: [{key: server.mjs, path: app/server.mjs},{key: email-auth.mjs, path: app/email-auth.mjs},{key: index.html, path: web/index.html}]
         - name: logs
           emptyDir: {sizeLimit: 32Mi}
 ---
