@@ -54,3 +54,9 @@
 .v2-node-label small{font-weight:400}
 .v2-map .react-flow__edge-path{stroke-width:1.6}
 @media(max-width:600px){.hero{padding-block:34px 32px}.hero h1{font-size:clamp(36px,10.5vw,48px)}.v2-catalog-filter{margin-bottom:6px}}
+/* Prevent intermediate canvas dimensions and long labels escaping narrow layouts. */
+.v2-chart-shell,.v2-chart{min-width:0;max-width:100%;overflow:hidden}
+.v2-shell,.v2-inspector,.v2-toolbar,.v2-catalog,.v2-map{min-width:0;max-width:100%}
+.v2-inspector,.hero h1,.lab-grid strong,.strip strong{overflow-wrap:anywhere}
+@media(max-width:760px){.v2-layout{grid-template-columns:minmax(0,1fr)}.v2-chart-shell{width:100%}.v2-tabs{max-width:100%;flex-wrap:wrap}}
+@media(max-width:600px){.nav-tools{flex-wrap:wrap;min-width:0;max-width:100%}.strip>div,.lab-grid>div{min-width:0}.section-heading{min-width:0}.hero h1{font-size:clamp(35px,10vw,48px)}}

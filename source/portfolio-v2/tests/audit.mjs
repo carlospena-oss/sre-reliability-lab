@@ -39,6 +39,7 @@ try{
  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
  await page.screenshot({path:'../data/portfolio-v2-desktop.png',fullPage:true});
  await page.setViewportSize({width:390,height:844});
+ await page.waitForFunction(()=>document.documentElement.scrollWidth<=innerWidth,undefined,{timeout:5000}).catch(async()=>{const offenders=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(el=>{const b=el.getBoundingClientRect();return b.right>innerWidth+1&&b.width>0&&!el.closest('.react-flow,.v2-catalog')}).slice(0,12).map(el=>[el.tagName,el.className?.baseVal||el.className,Math.round(el.getBoundingClientRect().right)]));throw Error('Mobile overflow: '+JSON.stringify(offenders))});
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await audit('mobile-light-map-pt');
  await writeFile('../data/portfolio-v2-accessibility.json',JSON.stringify(reports,null,2));
@@ -47,6 +48,7 @@ try{
  assert.deepEqual(errors,[]);
  console.log('PASS: 11 graph nodes, catalog, inspector link, languages, graph/chart, simulation, theme, no mobile overflow or page errors');
 }finally{await browser.close();server.close()}
+
 
 
 
