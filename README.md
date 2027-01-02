@@ -45,3 +45,9 @@ Interactive topology: https://carlospena-oss.github.io/sre-reliability-lab/?lang
 After adding bounded independent readiness retries, the third Linux Compose validation succeeded (30 December 2026, 22:43 local). Loki, Tempo and Alloy returned ready after the real alert lifecycle; the incident was resolved with detection 83.604 s, automated acknowledgement 0.461 s and resolution 300.004 s. This verifies readiness, not end-to-end log ingestion or trace queries. [Successful Compose job](https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879595838/job/163704778655).
 ### Technology marks
 The topology uses publisher-provided logos from [Grafana Labs OSS](https://grafana.com/oss/), [Zabbix brand resources](https://www.zabbix.com/trademark), [Pandora FMS media kit](https://pandorafms.com/es/mediakit/) and [GLPI](https://www.glpi-project.org/en/). Alertmanager uses the Prometheus project mark with its distinct node label. Checkout API and Incident Hub are lab-original components and retain their own monograms. Logos are displayed solely for identification, not endorsement. The site loads these image URLs without a referrer; the component abbreviation remains as a fallback if an image is unavailable.
+
+## Portfolio frontend 2.0
+
+The new frontend contains React Flow dependencies, a searchable service catalog, lazy-loaded drill visualizations, ES/PT-BR/EN, light/dark mode, and responsive navigation. The prior single-file portfolio is retained at [v1/index.html](v1/index.html). Source: [source/portfolio-v2](source/portfolio-v2/README.md). The new UI retains the same evidence boundaries; it does not activate a public backend, live health signals, or third-party integrations.
+
+Local validation: TypeScript, Vite production build, Playwright interaction tests, and automated axe audits of three interface states. No automated violations were reported; manual accessibility and production hosting validation remain pending.

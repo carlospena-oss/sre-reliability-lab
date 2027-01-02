@@ -1,0 +1,32 @@
+name: Validate portfolio frontend v2
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - source/portfolio-v2/**
+      - source/portfolio/**
+      - .github/workflows/portfolio-v2.yml
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: source/portfolio-v2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: source/portfolio-v2/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p ../data && npm run audit
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-v2-built
+          path: source/portfolio-v2/dist

@@ -1,0 +1,24 @@
+{
+  "scenario": "Native synthetic checkout fault/recovery",
+  "environment": "local development",
+  "generated_at": "2026-12-31T01:20:34.794Z",
+  "incident_state": "resolved",
+  "events": [
+    {
+      "event": "triggered",
+      "at": "2026-12-31T01:20:30.792Z"
+    },
+    {
+      "event": "acknowledged",
+      "at": "2026-12-31T01:20:31.764Z"
+    },
+    {
+      "event": "resolved",
+      "at": "2026-12-31T01:20:33.809Z"
+    }
+  ],
+  "mttd_seconds": 3.079,
+  "mtta_seconds": 0.969,
+  "mttr_seconds": 3.017,
+  "notes": "One controlled scenario; not production SLO evidence. Synthetic probe, not Prometheus."
+}

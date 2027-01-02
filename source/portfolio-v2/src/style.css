@@ -1,0 +1,56 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) prefix(ux);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "@xyflow/react/dist/style.css";
+.v2-shell{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+.v2-toolbar{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.v2-toolbar h3{margin:0;font-size:16px;letter-spacing:-.02em}
+.v2-tabs{display:flex;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:3px}
+.v2-tab{display:flex;gap:6px;align-items:center;color:var(--muted);background:transparent;border:0;padding:7px 10px;border-radius:4px;cursor:pointer;font:inherit;font-size:13px}
+.v2-tab[data-state=active]{color:var(--text);background:var(--raised)}
+.v2-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(240px,1fr);min-width:0}
+.v2-map{height:560px;min-width:0;background:var(--bg);border-right:1px solid var(--border)}
+.v2-map .react-flow{--xy-node-background-color-default:var(--surface);--xy-node-border-default:1px solid var(--border);--xy-node-color-default:var(--text);--xy-edge-stroke-default:var(--muted);--xy-controls-button-background-color-default:var(--surface);--xy-controls-button-color-default:var(--text);--xy-controls-button-border-color-default:var(--border);--xy-controls-button-background-color-hover-default:var(--raised)}
+.v2-map .react-flow__node-default{width:170px;text-align:left;border-radius:8px;padding:10px}
+.v2-map .react-flow__node.selected{border:2px solid var(--accent)}
+.v2-node-label{display:flex;gap:8px;align-items:center;font-size:13px}
+.v2-node-label small{display:block;color:var(--muted);font-size:10px}
+.v2-node-icon{width:23px;height:23px;flex:none;color:var(--accent)}
+.v2-inspector{min-width:0;padding:22px;display:flex;flex-direction:column;gap:12px}
+.v2-inspector h3{font-size:22px;margin:0}
+.v2-inspector p{margin:0;font-size:14px}
+.v2-status{color:var(--accent);font-weight:600}
+.v2-address{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:11px;font-size:12px;overflow-wrap:anywhere}
+.v2-inspector .v2-actions{display:flex;gap:8px;flex-wrap:wrap}
+.v2-btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:6px;padding:9px 11px;background:var(--surface);color:var(--text);font-size:13px;font-weight:600;cursor:pointer}
+.v2-btn:hover{border-color:var(--accent);background:var(--raised)}
+.v2-btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.v2-catalog{padding:12px;overflow:auto;max-height:560px;border-right:1px solid var(--border)}
+.v2-table{width:100%;border-collapse:collapse;font-size:13px}
+.v2-table td,.v2-table th{text-align:left;padding:10px;border-bottom:1px solid var(--border);min-width:130px;vertical-align:top}
+.v2-table th{color:var(--muted);font-weight:600}
+.v2-table button{background:none;border:0;color:var(--accent);cursor:pointer;text-align:left;font:inherit;font-weight:600}
+.v2-table tr.active{background:var(--raised)}
+.v2-legend{padding:10px 16px;font-size:12px;color:var(--muted);border-top:1px solid var(--border)}
+.v2-chart{height:190px;width:100%;margin:8px 0 0}
+.v2-ready #service-topology{display:none}
+.v2-ready #v2-topology{margin-bottom:12px}
+@media(max-width:760px){.v2-layout{grid-template-columns:1fr}.v2-map,.v2-catalog{border-right:0;border-bottom:1px solid var(--border)}.v2-map{height:440px}.v2-inspector{padding:16px}.v2-table td,.v2-table th{min-width:110px}.v2-chart{height:170px}}
+
+
+.v2-chart-shell{min-height:198px}
+@media(max-width:760px){.v2-chart-shell{min-height:178px}}
+/* Production polish: precise typography, restrained surfaces, functional catalog search. */
+.hero h1{font-size:clamp(39px,5.1vw,70px);letter-spacing:-.055em;max-width:900px}
+.hero .lead{max-width:750px;line-height:1.65}
+.hero{padding-block:58px 42px}
+.section-heading h2{font-weight:680}
+.v2-catalog-filter{display:flex;align-items:center;gap:10px;padding:10px 11px;margin-bottom:10px;border:1px solid var(--border);border-radius:7px;background:var(--bg);color:var(--muted)}
+.v2-catalog-filter input{min-width:0;flex:1;border:0;background:transparent;color:var(--text);font:inherit;outline-offset:2px}
+.v2-catalog-filter span{font-size:12px;font-variant-numeric:tabular-nums}
+.v2-empty{padding:18px;color:var(--muted);font-size:14px}
+.v2-inspector h3,.v2-toolbar h3{font-weight:650;letter-spacing:-.025em}
+.v2-node-label>span{font-weight:600}
+.v2-node-label small{font-weight:400}
+.v2-map .react-flow__edge-path{stroke-width:1.6}
+@media(max-width:600px){.hero{padding-block:34px 32px}.hero h1{font-size:clamp(36px,10.5vw,48px)}.v2-catalog-filter{margin-bottom:6px}}

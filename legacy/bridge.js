@@ -1,0 +1,1 @@
+window.portfolioBridge={getTools:()=>topologyTools, getLang:()=>lang,getSelected:()=>currentTool,select:(key)=>showTool(key)};const v2OriginalShow=showTool;showTool=function(key,focus){v2OriginalShow(key,focus);window.dispatchEvent(new CustomEvent('portfolio-selection',{detail:key}))};

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reliability Lab — Carlos Peña</title><meta name="description" content="SRE portfolio: reliability engineering, observability, incident automation and operational readiness."><style>
+:root{color-scheme:dark;--bg:#0b1216;--surface:#111c22;--border:#294047;--text:#e7f1ef;--muted:#97abb0;--accent:#63e9c6}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,sans-serif;color:var(--text);line-height:1.55}a{color:inherit;text-decoration:none}header,main{max-width:1120px;margin:auto;padding:0 35px}.nav{height:76px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}.brand{font-family:monospace;font-weight:800;font-size:20px;letter-spacing:-1px}.brand span{color:var(--accent)}nav{display:flex;gap:22px;font-size:13px;color:var(--muted)}nav a:hover{color:var(--accent)}.hero{padding:92px 0 65px;max-width:850px}.eyebrow{color:var(--accent);font-family:monospace;letter-spacing:.13em;font-size:12px;font-weight:700}.hero h1{margin:15px 0;font-size:clamp(54px,8vw,112px);letter-spacing:-.075em;line-height:.97;font-weight:740}.hero h1 em{font-style:normal;color:var(--accent)}.lead{max-width:670px;font-size:20px;color:var(--muted);margin:26px 0 30px}.person{display:flex;flex-direction:column;margin-bottom:24px}.person span{font-size:14px;color:var(--muted)}.cta{display:inline-flex;padding:13px 19px;background:var(--accent);color:#0c201b;border-radius:6px;font-weight:700;gap:28px}.strip{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:25px 0}.strip>div{padding:0 20px;border-right:1px solid var(--border);display:flex;flex-direction:column}.strip>div:first-child{padding-left:0}.strip>div:last-child{border:0}.strip small,.metrics small{font-size:12px;color:var(--muted);letter-spacing:.04em}.strip strong{font-size:40px;line-height:1.3;letter-spacing:-.05em}.strip strong span{font-size:20px}.strip div>span{font-size:12px;color:var(--muted)}.section{padding:68px 0 0}.section-heading{display:flex;gap:28px;align-items:flex-end;justify-content:space-between;margin-bottom:24px}.section-heading h2{font-size:clamp(28px,4vw,46px);letter-spacing:-.045em;margin:5px 0 0}.section-heading p{max-width:350px;font-size:14px;color:var(--muted);margin:0}.architecture,.evidence-card{background:var(--surface);border:1px solid var(--border);border-radius:15px;padding:30px}.architecture{display:flex;flex-direction:column;align-items:center}.flow-node{border:1px solid #34474d;border-radius:9px;padding:15px 18px;text-align:center;min-width:0;display:flex;flex-direction:column;justify-content:center;background:#14232a}.flow-node small{font-size:12px;color:var(--muted)}.flow-node.primary{border-color:var(--accent);background:#132c2b}.node-label{font-size:10px;color:var(--accent);letter-spacing:.12em}.flow-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%}.flow-node.wide{width:66%}.connector{color:var(--accent);font-size:24px;line-height:35px}.note{color:var(--muted);font-size:12px}.evidence-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.badge{font-size:11px;font-family:monospace;color:var(--accent);background:#183b34;border-radius:5px;padding:5px 8px}.evidence-head h3{font-size:24px;margin:11px 0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--border);padding:12px 0 22px;gap:12px}.metrics div{display:flex;flex-direction:column}.metrics strong{font-size:36px;line-height:1.2;color:var(--accent);letter-spacing:-.04em}.timeline{padding-top:14px}.timeline>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding:10px 0}.timeline b{text-transform:capitalize;font-size:14px}.timeline span{color:var(--muted);font-size:12px;font-family:monospace}.roadmap{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.roadmap article{border:1px solid var(--border);border-radius:10px;padding:22px;background:var(--surface)}.step{font-family:monospace;color:var(--accent);font-size:12px}.roadmap h3{margin:8px 0}.roadmap p{font-size:14px;color:var(--muted);min-height:48px}.state{font-size:12px;color:#b7c4c5}.state.done{color:var(--accent)}footer{display:flex;justify-content:space-between;border-top:1px solid var(--border);margin-top:68px;padding:25px 0;color:var(--muted);font-size:12px}footer strong{color:var(--text)}@media(max-width:650px){header,main{padding:0 18px}nav{gap:13px;font-size:11px}.hero{padding:65px 0 45px}.lead{font-size:17px}.section-heading{display:block}.section-heading p{margin-top:8px}.architecture,.evidence-card{padding:15px}.flow-row{gap:6px}.flow-node{padding:11px 5px;font-size:12px}.flow-node small{font-size:10px}.strip>div{padding:0 8px}.strip strong{font-size:27px}.strip small,.strip div>span{font-size:10px}.metrics strong{font-size:25px}.roadmap{grid-template-columns:1fr}footer{gap:8px;flex-direction:column}}
+
+.language{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:12px}.language select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:7px 9px;font:inherit}.language select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.source-link{color:var(--accent);text-decoration:underline}.hero h1{overflow-wrap:anywhere}html[lang="pt-BR"] .hero h1,html[lang="es"] .hero h1{font-size:clamp(46px,7.5vw,100px)}@media(max-width:700px){.nav{height:auto;min-height:76px;gap:12px;flex-wrap:wrap;padding-top:15px;padding-bottom:15px}.nav nav{order:3;width:100%;justify-content:space-between}.language{margin-left:auto}.language label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.hero{padding-top:55px}.strip small{overflow-wrap:anywhere}.flow-node{overflow-wrap:anywhere}}
+.contact{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px}.contact a{border:1px solid var(--border);padding:7px 12px;border-radius:6px;color:var(--accent);font-size:14px}.lab-panel{border:1px solid var(--border);border-radius:15px;background:var(--surface);padding:24px}.lab-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.lab-top h3{font-size:23px;margin:12px 0}.lab-health{color:var(--accent);font-weight:700}.lab-health.degraded{color:#ffc477}.lab-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.lab-grid>div{border:1px solid var(--border);border-radius:8px;padding:14px;display:flex;flex-direction:column}.lab-grid small{font-size:12px;color:var(--muted)}.lab-grid strong{font-size:25px;overflow-wrap:anywhere}.lab-actions{display:flex;flex-wrap:wrap;gap:8px}.lab-actions button{border:1px solid var(--border);border-radius:6px;padding:10px 12px;background:#1b313b;color:var(--text);font:inherit;font-size:13px;cursor:pointer}.lab-actions button:first-child{background:var(--accent);color:#10221d;font-weight:700}.lab-actions button:disabled{opacity:.4;cursor:not-allowed}.lab-actions button:focus-visible,.cta:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.lab-detail{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}.lab-detail h4{margin:0 0 10px}.lab-detail ol{padding:0 0 0 20px;min-height:90px;color:var(--muted);font-size:14px}.lab-detail li{margin:6px 0}.lab-detail dl{display:grid;grid-template-columns:max-content 1fr;gap:8px;font-size:13px;margin:0}.lab-detail dt{color:var(--muted)}.lab-detail dd{margin:0;overflow-wrap:anywhere}.readiness{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.readiness article{padding:20px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}.readiness h3{margin:8px 0}.readiness p{font-size:14px;color:var(--muted)}.resource-links{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.cta.secondary{background:transparent;color:var(--accent);border:1px solid var(--border)}@media(max-width:700px){.lab-grid,.readiness{grid-template-columns:repeat(2,1fr)}.lab-detail{grid-template-columns:1fr}.lab-panel{padding:15px}.lab-grid strong{font-size:20px}.nav nav{flex-wrap:wrap;gap:10px}.resource-links .cta{font-size:13px}}@media(max-width:420px){.readiness{grid-template-columns:1fr}.lab-detail dl{grid-template-columns:1fr}.lab-detail dt{margin-top:5px}}
+.topo-title{margin-bottom:20px}.topo-title h3{margin:0 0 6px;font-size:23px;letter-spacing:-.03em}.topo-title p{margin:0;color:var(--muted);font-size:14px}.topo-layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(255px,1fr);gap:18px;align-items:start}.topo-map{min-width:0}.topo-layer{border:1px solid var(--border);border-radius:12px;padding:13px;background:#0c171d}.topo-layer-label{display:block;color:var(--muted);font:600 11px/1.5 monospace;text-transform:uppercase;letter-spacing:.055em;margin-bottom:9px}.topo-nodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px}.topo-node{min-width:0;display:flex;align-items:flex-start;flex-direction:column;text-align:left;background:#14252d;color:var(--text);font:inherit;border:1px solid #344a51;border-radius:9px;padding:11px 9px;cursor:pointer;gap:5px;transition:background .15s,border-color .15s}.topo-node:hover{background:#1a343c;border-color:#63e9c6}.topo-node[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:#173532}.topo-node:focus-visible,.topo-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.topo-node strong{font-size:13px;line-height:1.2}.topo-node small{font-size:10px;line-height:1.25;color:var(--muted)}.topo-icon{width:35px;height:35px;flex:none;border-radius:8px;display:grid;place-content:center;color:#071015;font:800 13px/1 monospace;border:1px solid #ffffff35}.tone-orange{background:#f08b48}.tone-red{background:#ef666e}.tone-amber{background:#edc65a}.tone-violet{background:#bc98ff}.tone-mint{background:#63e9c6}.tone-green{background:#8dd47c}.tone-blue{background:#7eb8fa}.topo-connector{color:var(--accent);text-align:center;font-size:20px;line-height:1.25}.topo-flow{color:#9db8be;font-size:11px;padding:7px 4px;text-align:center}.topo-inspector{border:1px solid #37535d;border-radius:13px;padding:18px;background:#101f26;position:sticky;top:15px;min-width:0}.topo-detail-heading{display:flex;align-items:center;gap:10px}.topo-detail-heading h3{margin:0;font-size:21px}.topo-status{margin:13px 0 7px;color:var(--accent);font-size:12px;font-weight:650}.topo-description{font-size:14px;color:var(--text);margin:0 0 15px}.topo-access{border:1px solid #304950;padding:10px;border-radius:8px;display:flex;flex-direction:column;gap:5px}.topo-access small{font-size:11px;color:var(--muted)}.topo-access code{font-size:11px;overflow-wrap:anywhere;color:#ade4e4}.topo-actions{display:flex;flex-direction:column;gap:8px;margin:12px 0}.topo-link{border:1px solid #37535d;color:var(--accent);font-size:12px;padding:8px 10px;border-radius:7px;display:inline-block;text-align:center}.topo-link:hover{border-color:var(--accent);background:#183332}.topo-link.primary-link{background:var(--accent);color:#08181a;border-color:var(--accent);font-weight:700}.topo-notice{font-size:11px;color:var(--muted);margin:13px 0}.topo-infra{border:1px dashed #48616a;border-radius:10px;background:#0b151b;padding:13px;margin-top:12px}.topo-infra-tags{display:flex;flex-wrap:wrap;gap:6px}.topo-infra-tags span{font-size:11px;color:var(--muted);border:1px solid #314650;padding:4px 7px;border-radius:5px}.architecture{display:block}.topo-inspector h3{overflow-wrap:anywhere}@media(max-width:800px){.topo-layout{grid-template-columns:1fr}.topo-inspector{position:static}.topo-nodes{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}@media(max-width:380px){.topo-nodes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Product identities use original vendor images on neutral pads; no recoloring or distortion. */
+.topo-icon.has-brand{width:46px;height:46px;padding:6px;background:#f6f8fa;border:1px solid #56717c;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}.topo-icon.has-brand img{display:block;width:100%;height:100%;object-fit:contain}.topo-icon.brand-zabbix{width:85px;padding:9px 5px}.topo-detail-heading .topo-icon.has-brand{width:53px;height:53px;padding:7px}.topo-detail-heading .topo-icon.brand-zabbix{width:94px;padding:10px 6px}.topo-icon.brand-glpi{padding:4px}.topo-icon.brand-pandora{padding:5px}.topo-node{gap:7px}.topo-node .topo-icon:not(.has-brand){width:46px;height:46px}
+
+</style></head>
+<body><header class="nav"><a href="#home" class="brand">CP<span>.</span> / SRE</a><nav><a href="#architecture">Architecture</a><a href="#evidence">Evidence</a><a href="#lab">Lab</a><a href="#roadmap">Roadmap</a><a href="#delivery">Readiness</a></nav><div class="language"><label for="language">Language</label><select id="language"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="pt" lang="pt-BR">Português</option></select></div></header>
+<main id="home"><section class="hero"><div class="eyebrow">ENGINEERING PORTFOLIO / 01</div><h1>Reliability is<br><em>by design.</em></h1><p class="lead">An end-to-end reliability engineering lab for a synthetic checkout service — combining observability, incident response, service ownership and cloud-native delivery.</p><div class="person"><b>Carlos Eduardo Peña Villegas</b><span>SRE &amp; Service Operations · Montevideo, Uruguay</span></div><div class="contact"><a href="https://www.linkedin.com/in/carlose-pena" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="tel:+59893322537">+598 93 322 537</a></div><a class="cta" href="#evidence">View technical evidence <span>↗</span></a></section>
+<section class="strip" aria-label="Reliability objectives"><div><small>AVAILABILITY SLO</small><strong>99.9%</strong><span>Design target, not observed</span></div><div><small>LATENCY SLO</small><strong>500<span> ms</span></strong><span>Successful requests, p95</span></div><div><small>ERROR BUDGET</small><strong>0.1%</strong><span>Eligible transactions</span></div></section>
+<section id="architecture" class="section"><div class="section-heading"><div><div class="eyebrow">SYSTEM DESIGN</div><h2>From signal to recovery</h2></div><p>One service, a measurable reliability objective, and a deliberate operational lifecycle.</p></div><div class="architecture" id="service-topology"><noscript>Enable JavaScript to inspect the topology.</noscript></div><p class="note">Target architecture. The native drill below uses a lightweight synthetic probe; container and third-party integrations require deployment validation.</p></section>
+<section id="evidence" class="section"><div class="section-heading"><div><div class="eyebrow">CONTROLLED EXPERIMENT</div><h2>Prove the recovery</h2></div><p>A deliberate HTTP 503, an automatically detected incident, acknowledgement and recovery.</p></div><div class="evidence-card"><div class="evidence-head"><div><span class="badge" id="result">Loading evidence…</span><h3>Checkout failure drill</h3></div><span id="date" class="note"></span></div><div class="metrics"><div><small>Detection</small><strong id="mttd">—</strong></div><div><small>Acknowledgement</small><strong id="mtta">—</strong></div><div><small>Restoration</small><strong id="mttr">—</strong></div></div><div id="timeline" class="timeline"></div><p class="note">One controlled lab execution with automated acknowledgement. Figures are not production averages or a claim of sustained availability.</p></div></section>
+<section id="lab" class="section">
+ <div class="section-heading"><div><div class="eyebrow">INTERACTIVE LAB</div><h2>Run an incident drill</h2></div><p>Practice the incident lifecycle in an isolated browser simulation. No production systems are affected.</p></div>
+ <div class="lab-panel"><div class="lab-top"><div><span class="badge">SIMULATION</span><h3>Checkout service</h3></div><div id="lab-status" class="lab-health" role="status"></div></div>
+ <div class="lab-grid"><div><small>HTTP response</small><strong id="lab-http">200</strong></div><div><small>Transactions</small><strong id="lab-count">0</strong></div><div><small>Error budget used</small><strong id="lab-budget">0%</strong></div><div><small>Incident / ticket</small><strong id="lab-ticket">—</strong></div></div>
+ <div class="lab-actions"><button id="lab-order">Send test order</button><button id="lab-fault">Inject failure</button><button id="lab-ack" disabled>Acknowledge incident</button><button id="lab-restore" disabled>Restore service</button><button id="lab-reset">Reset simulation</button></div>
+ <div class="lab-detail"><div><h4>Operational timeline</h4><ol id="lab-timeline" aria-live="polite"></ol></div><div><h4>CMDB / service context</h4><dl><dt>Service</dt><dd>SVC-001 · Checkout API</dd><dt>Owner</dt><dd>Platform / SRE</dd><dt>Dependency</dt><dd>CI-001 · Checkout runtime → CI-002</dd><dt>Runbook</dt><dd>RB-001 · <span>Checkout error / latency</span></dd></dl></div></div>
+ <p class="note">Illustrative counters only. Actual measured results are in Technical Evidence above. The public demonstration stores no email or account data.</p></div>
+</section>
+<section id="delivery" class="section"><div class="section-heading"><div><div class="eyebrow">DELIVERY &amp; GOVERNANCE</div><h2>Operational readiness</h2></div><p>Evidence, reproducible code and transparent limits are the foundation of a credible portfolio.</p></div>
+<div class="readiness"><article><span class="state done">Verified locally</span><h3>Native service and incident hub</h3><p>Authenticated synthetic transactions, fault detection, deduplication, recovery, persistent tickets, configuration items and simulated on-call routing.</p></article><article><span class="state done">Public portfolio</span><h3>GitHub Pages</h3><p>Multilingual public site and source archive. Interactive browser simulation is separate from the private service.</p></article><article><span class="state">Deployment required</span><h3>Cloud-native observability and ITSM</h3><p>CI verified the alert-to-ticket lifecycle, Zabbix HTTP checks and Kubernetes pod recovery (33 s); GLPI and Pandora started. Loki, Tempo and Alloy reported ready; log/trace queries and full integrations remain release gates.</p></article><article><span class="state">Local tests only</span><h3>Email-verified access</h3><p>Single-use confirmation links and secure sessions implemented. Public email delivery and a persistent HTTPS backend are not configured.</p></article></div>
+<div class="resource-links"><a class="cta secondary" href="https://github.com/carlospena-oss/sre-reliability-lab/actions">CI/CD evidence</a><a class="cta secondary" href="https://github.com/carlospena-oss/sre-reliability-lab/blob/main/README.md">Project repository</a><a class="cta" href="https://github.com/carlospena-oss/sre-reliability-lab/blob/main/PORTFOLIO-GUIDE.md">Architecture &amp; interview guide</a></div></section>
+<section id="roadmap" class="section"><div class="section-heading"><div><div class="eyebrow">DELIVERY ROADMAP</div><h2>Engineering maturity</h2></div></div><div class="roadmap"><article><span class="step">01</span><h3>Native MVP</h3><p>Authenticated service, synthetic probe, incident lifecycle and failure drill.</p><span class="state done">Validated locally</span></article><article><span class="step">02</span><h3>Observability</h3><p>Deploy Grafana, Prometheus, Loki, Tempo, Alertmanager and host monitoring with Compose.</p><span class="state">Configuration ready</span></article><article><span class="step">03</span><h3>Enterprise operations</h3><p>Integrate Zabbix, Pandora FMS, GLPI tickets and service dependencies.</p><span class="state">Validation pending</span></article><article><span class="step">04</span><h3>Cloud-native &amp; AI</h3><p>K3s, GitOps, infrastructure as code, GPU inference metrics and advisory incident summarization.</p><span class="state">Next phase</span></article></div></section>
+<footer><strong>CP / RELIABILITY LAB</strong><span><span>Personal engineering project · synthetic data only</span> &middot; <a class="source-link" href="https://github.com/carlospena-oss/sre-reliability-lab/raw/refs/heads/main/Reliability_Lab_SRE_v1.0.zip">Source archive</a></span></footer></main><script>
+// English source strings with Spanish and Brazilian Portuguese translations.
+const lexicon={
+ 'Architecture':['Arquitectura','Arquitetura'],
+ 'Evidence':['Evidencia','Evidências'],
+ 'Roadmap':['Hoja de ruta','Plano de evolução'],
+ 'Language':['Idioma','Idioma'],
+ 'ENGINEERING PORTFOLIO / 01':['PORTAFOLIO DE INGENIERÍA','PORTFÓLIO DE ENGENHARIA'],
+ 'Reliability is':['Confiabilidad','Confiabilidade'],
+ 'by design.':['desde el diseño.','desde a concepção.'],
+ 'An end-to-end reliability engineering lab for a synthetic checkout service — combining observability, incident response, service ownership and cloud-native delivery.':['Un laboratorio integral de ingeniería de confiabilidad para un servicio de compras sintético, que combina observabilidad, gestión de incidentes, responsabilidad sobre los servicios y despliegue cloud native.','Um laboratório completo de engenharia de confiabilidade para um serviço de checkout sintético, combinando observabilidade, gestão de incidentes, responsabilidade pelos serviços e entrega cloud native.'],
+ 'SRE & Service Operations · Montevideo, Uruguay':['SRE y Operaciones de Servicios · Montevideo, Uruguay','SRE e Operações de Serviços · Montevidéu, Uruguai'],
+ 'View technical evidence':['Ver evidencia técnica','Ver evidências técnicas'],
+ 'AVAILABILITY SLO':['SLO DE DISPONIBILIDAD','SLO DE DISPONIBILIDADE'],
+ 'Design target, not observed':['Objetivo de diseño, no medido','Meta de projeto, não medida'],
+ 'LATENCY SLO':['SLO DE LATENCIA','SLO DE LATÊNCIA'],
+ 'Successful requests, p95':['Solicitudes exitosas, p95','Requisições bem-sucedidas, p95'],
+ 'ERROR BUDGET':['PRESUPUESTO DE ERROR','ORÇAMENTO DE ERROS'],
+ 'Eligible transactions':['Transacciones elegibles','Transações elegíveis'],
+ 'SYSTEM DESIGN':['DISEÑO DEL SISTEMA','PROJETO DO SISTEMA'],
+ 'From signal to recovery':['De la señal a la recuperación','Do sinal à recuperação'],
+ 'One service, a measurable reliability objective, and a deliberate operational lifecycle.':['Un servicio, un objetivo de confiabilidad medible y un ciclo de vida operativo definido.','Um serviço, uma meta de confiabilidade mensurável e um ciclo de vida operacional definido.'],
+ 'WORKLOAD':['CARGA DE TRABAJO','CARGA DE TRABALHO'],
+ 'Authenticated synthetic orders':['Pedidos sintéticos autenticados','Pedidos sintéticos autenticados'],
+ 'Metrics & SLOs':['Métricas y SLO','Métricas e SLOs'],
+ 'Structured logs':['Registros estructurados','Logs estruturados'],
+ 'Distributed traces':['Trazas distribuidas','Rastreamento distribuído'],
+ 'Visualization and alert routing':['Visualización y enrutamiento de alertas','Visualização e encaminhamento de alertas'],
+ 'Independent infra checks':['Monitoreo independiente de infraestructura','Monitoramento independente de infraestrutura'],
+ 'Deduplication, ack, recovery':['Deduplicación, reconocimiento y recuperación','Deduplicação, reconhecimento e recuperação'],
+ 'ITSM & CMDB':['ITSM y CMDB','ITSM e CMDB'],
+ 'Target architecture. The native drill below uses a lightweight synthetic probe; container and third-party integrations require deployment validation.':['Arquitectura objetivo. La prueba nativa utiliza una sonda sintética ligera; las integraciones con contenedores y herramientas externas requieren validación en el despliegue.','Arquitetura-alvo. O teste nativo abaixo usa uma sonda sintética leve; as integrações com contêineres e ferramentas externas exigem validação na implantação.'],
+ 'CONTROLLED EXPERIMENT':['EXPERIMENTO CONTROLADO','EXPERIMENTO CONTROLADO'],
+ 'Prove the recovery':['Demostrar la recuperación','Comprovar a recuperação'],
+ 'A deliberate HTTP 503, an automatically detected incident, acknowledgement and recovery.':['Un error HTTP 503 intencional, detección automática del incidente, reconocimiento y recuperación.','Um erro HTTP 503 intencional, detecção automática do incidente, reconhecimento e recuperação.'],
+ 'Checkout failure drill':['Simulacro de falla del checkout','Simulação de falha no checkout'],
+ 'Detection':['Detección','Detecção'],
+ 'Acknowledgement':['Reconocimiento','Reconhecimento'],
+ 'Restoration':['Restauración','Restauração'],
+ 'One controlled lab execution with automated acknowledgement. Figures are not production averages or a claim of sustained availability.':['Una ejecución controlada de laboratorio con reconocimiento automatizado. Las cifras no son promedios de producción ni demuestran disponibilidad sostenida.','Uma execução controlada em laboratório com reconhecimento automatizado. Os números não são médias de produção nem comprovam disponibilidade sustentada.'],
+ 'DELIVERY ROADMAP':['HOJA DE RUTA','PLANO DE EVOLUÇÃO'],
+ 'Engineering maturity':['Madurez de ingeniería','Maturidade de engenharia'],
+ 'Native MVP':['MVP nativo','MVP nativo'],
+ 'Authenticated service, synthetic probe, incident lifecycle and failure drill.':['Servicio autenticado, sonda sintética, ciclo de vida del incidente y simulación de fallas.','Serviço autenticado, sonda sintética, ciclo de vida do incidente e simulação de falhas.'],
+ 'Validated locally':['Validado localmente','Validado localmente'],
+ 'Observability':['Observabilidad','Observabilidade'],
+ 'Deploy Grafana, Prometheus, Loki, Tempo, Alertmanager and host monitoring with Compose.':['Desplegar Grafana, Prometheus, Loki, Tempo, Alertmanager y monitoreo de hosts con Compose.','Implantar Grafana, Prometheus, Loki, Tempo, Alertmanager e monitoramento de hosts com Compose.'],
+ 'Configuration ready':['Configuración preparada','Configuração pronta'],
+ 'Enterprise operations':['Operaciones empresariales','Operações empresariais'],
+ 'Integrate Zabbix, Pandora FMS, GLPI tickets and service dependencies.':['Integrar Zabbix, Pandora FMS, tickets GLPI y dependencias de servicios.','Integrar Zabbix, Pandora FMS, chamados GLPI e dependências de serviços.'],
+ 'Validation pending':['Validación pendiente','Validação pendente'],
+ 'Cloud-native & AI':['Cloud native e IA','Cloud native e IA'],
+ 'K3s, GitOps, infrastructure as code, GPU inference metrics and advisory incident summarization.':['K3s, GitOps, infraestructura como código, métricas de inferencia en GPU y resúmenes de incidentes asistidos por IA.','K3s, GitOps, infraestrutura como código, métricas de inferência em GPU e resumos de incidentes assistidos por IA.'],
+ 'Next phase':['Próxima fase','Próxima etapa'],
+ 'Personal engineering project · synthetic data only':['Proyecto personal de ingeniería · solo datos sintéticos','Projeto pessoal de engenharia · apenas dados sintéticos'],
+ 'Source archive':['Código fuente','Código-fonte'],
+ 'VERIFIED · RESOLVED':['VERIFICADO · RESUELTO','VERIFICADO · RESOLVIDO'],
+ 'EVIDENCE PENDING':['EVIDENCIA PENDIENTE','EVIDÊNCIA PENDENTE'],
+ 'Loading evidence…':['Cargando evidencia…','Carregando evidências…'],
+ 'Triggered':['Detectado','Detectado'],
+ 'Acknowledged':['Reconocido','Reconhecido'],
+ 'Resolved':['Resuelto','Resolvido'],
+ 'Reliability objectives':['Objetivos de confiabilidad','Objetivos de confiabilidade'],
+ 'Navigation':['Navegación','Navegação'],
+ 'SRE portfolio: reliability engineering, observability, incident automation and operational readiness.':['Portafolio SRE: ingeniería de confiabilidad, observabilidad, automatización de incidentes y preparación operativa.','Portfólio SRE: engenharia de confiabilidade, observabilidade, automação de incidentes e prontidão operacional.']
+};
+Object.assign(lexicon,{
+  "Lab": [
+    "Laboratorio",
+    "Laboratório"
+  ],
+  "Readiness": [
+    "Preparación",
+    "Prontidão"
+  ],
+  "INTERACTIVE LAB": [
+    "LABORATORIO INTERACTIVO",
+    "LABORATÓRIO INTERATIVO"
+  ],
+  "Run an incident drill": [
+    "Simula un incidente",
+    "Simule um incidente"
+  ],
+  "Practice the incident lifecycle in an isolated browser simulation. No production systems are affected.": [
+    "Practica el ciclo de vida del incidente en una simulación aislada en el navegador. No afecta sistemas reales.",
+    "Pratique o ciclo de vida de incidentes em uma simulação isolada no navegador. Nenhum sistema real é afetado."
+  ],
+  "SIMULATION": [
+    "SIMULACIÓN",
+    "SIMULAÇÃO"
+  ],
+  "Checkout service": [
+    "Servicio de checkout",
+    "Serviço de checkout"
+  ],
+  "HTTP response": [
+    "Respuesta HTTP",
+    "Resposta HTTP"
+  ],
+  "Transactions": [
+    "Transacciones",
+    "Transações"
+  ],
+  "Error budget used": [
+    "Presupuesto de error consumido",
+    "Orçamento de erros consumido"
+  ],
+  "Incident / ticket": [
+    "Incidente / ticket",
+    "Incidente / chamado"
+  ],
+  "Send test order": [
+    "Enviar pedido de prueba",
+    "Enviar pedido de teste"
+  ],
+  "Inject failure": [
+    "Inyectar falla",
+    "Injetar falha"
+  ],
+  "Acknowledge incident": [
+    "Reconocer incidente",
+    "Reconhecer incidente"
+  ],
+  "Restore service": [
+    "Restaurar servicio",
+    "Restaurar serviço"
+  ],
+  "Reset simulation": [
+    "Reiniciar simulación",
+    "Reiniciar simulação"
+  ],
+  "Operational timeline": [
+    "Cronología operativa",
+    "Linha do tempo operacional"
+  ],
+  "CMDB / service context": [
+    "CMDB / contexto del servicio",
+    "CMDB / contexto do serviço"
+  ],
+  "Service": [
+    "Servicio",
+    "Serviço"
+  ],
+  "Owner": [
+    "Responsable",
+    "Responsável"
+  ],
+  "Dependency": [
+    "Dependencia",
+    "Dependência"
+  ],
+  "Runbook": [
+    "Runbook",
+    "Runbook"
+  ],
+  "Checkout error / latency": [
+    "Error / latencia de checkout",
+    "Erro / latência do checkout"
+  ],
+  "Illustrative counters only. Actual measured results are in Technical Evidence above. The public demonstration stores no email or account data.": [
+    "Solo contadores ilustrativos. Los resultados medidos están en la sección de evidencia técnica. La demostración pública no almacena correos ni datos de cuentas.",
+    "Apenas contadores ilustrativos. Os resultados medidos estão na seção de evidências técnicas. A demonstração pública não armazena e-mails nem dados de contas."
+  ],
+  "DELIVERY & GOVERNANCE": [
+    "ENTREGA Y GOBERNANZA",
+    "ENTREGA E GOVERNANÇA"
+  ],
+  "Operational readiness": [
+    "Preparación operativa",
+    "Prontidão operacional"
+  ],
+  "Evidence, reproducible code and transparent limits are the foundation of a credible portfolio.": [
+    "La evidencia, el código reproducible y los límites transparentes sostienen un portafolio creíble.",
+    "Evidências, código reproduzível e limites transparentes sustentam um portfólio confiável."
+  ],
+  "Verified locally": [
+    "Verificado localmente",
+    "Verificado localmente"
+  ],
+  "Native service and incident hub": [
+    "Servicio nativo y central de incidentes",
+    "Serviço nativo e central de incidentes"
+  ],
+  "Authenticated synthetic transactions, fault detection, deduplication, recovery, persistent tickets, configuration items and simulated on-call routing.": [
+    "Transacciones sintéticas autenticadas, detección de fallas, deduplicación, recuperación, tickets persistentes, elementos de configuración y enrutamiento simulado de guardias.",
+    "Transações sintéticas autenticadas, detecção de falhas, deduplicação, recuperação, chamados persistentes, itens de configuração e roteamento simulado de plantão."
+  ],
+  "Public portfolio": [
+    "Portafolio público",
+    "Portfólio público"
+  ],
+  "Multilingual public site and source archive. Interactive browser simulation is separate from the private service.": [
+    "Sitio público multilingüe y código fuente. La simulación interactiva del navegador es independiente del servicio privado.",
+    "Site público multilíngue e código-fonte. A simulação interativa no navegador é separada do serviço privado."
+  ],
+  "Deployment required": [
+    "Requiere despliegue",
+    "Implantação necessária"
+  ],
+  "Cloud-native observability and ITSM": [
+    "Observabilidad cloud native e ITSM",
+    "Observabilidade cloud native e ITSM"
+  ],
+  "CI verified the alert-to-ticket lifecycle, Zabbix HTTP checks and Kubernetes pod recovery (33 s); GLPI and Pandora started. Loki, Tempo and Alloy reported ready; log/trace queries and full integrations remain release gates.": [
+    "CI verificó el flujo alerta-ticket, las sondas HTTP de Zabbix y la recuperación de un pod Kubernetes (33 s); GLPI y Pandora iniciaron. Loki, Tempo y Alloy disponibles; consultas de logs/trazas e integraciones completas pendientes.",
+    "CI validou o fluxo alerta-chamado, as sondas HTTP do Zabbix e a recuperação de um pod Kubernetes (33 s); GLPI e Pandora iniciaram. Loki, Tempo e Alloy disponíveis; consultas de logs/traces e integrações completas pendentes."
+  ],
+  "Local tests only": [
+    "Solo pruebas locales",
+    "Apenas testes locais"
+  ],
+  "Email-verified access": [
+    "Acceso verificado por correo",
+    "Acesso verificado por e-mail"
+  ],
+  "Single-use confirmation links and secure sessions implemented. Public email delivery and a persistent HTTPS backend are not configured.": [
+    "Enlaces de confirmación de un solo uso y sesiones seguras implementados. No está configurado el envío público de correo ni un backend HTTPS persistente.",
+    "Links de confirmação de uso único e sessões seguras implementados. O envio público de e-mail e o backend HTTPS persistente não estão configurados."
+  ],
+  "CI/CD evidence": [
+    "Evidencia CI/CD",
+    "Evidências CI/CD"
+  ],
+  "Project repository": [
+    "Repositorio del proyecto",
+    "Repositório do projeto"
+  ],
+  "Architecture & interview guide": [
+    "Guía de arquitectura y entrevistas",
+    "Guia de arquitetura e entrevistas"
+  ],
+  "Degraded": [
+    "Degradado",
+    "Degradado"
+  ],
+  "Operational": [
+    "Operativo",
+    "Operacional"
+  ],
+  "Open": [
+    "Abierto",
+    "Aberto"
+  ],
+  "Simulation ready · no live systems connected": [
+    "Simulación preparada · sin conexión a sistemas reales",
+    "Simulação pronta · sem conexão com sistemas reais"
+  ],
+  "HTTP 503 · synthetic transaction failed": [
+    "HTTP 503 · transacción sintética fallida",
+    "HTTP 503 · transação sintética com falha"
+  ],
+  "HTTP 201 · synthetic transaction accepted": [
+    "HTTP 201 · transacción sintética aceptada",
+    "HTTP 201 · transação sintética aceita"
+  ],
+  "Alert detected · incident and ticket created · simulated page": [
+    "Alerta detectada · incidente y ticket creados · aviso simulado",
+    "Alerta detectado · incidente e chamado criados · aviso simulado"
+  ],
+  "Primary on-call acknowledged the incident": [
+    "Guardia primaria reconoció el incidente",
+    "Plantão primário reconheceu o incidente"
+  ],
+  "Service restored · incident and ticket resolved": [
+    "Servicio restaurado · incidente y ticket resueltos",
+    "Serviço restaurado · incidente e chamado resolvidos"
+  ]
+});
+const locales={en:'en-GB',es:'es-UY',pt:'pt-BR'};
+const e=id=>document.getElementById(id);
+const supported=lang=>Object.hasOwn(locales,lang);
+const userLang=new URL(location.href).searchParams.get('lang');
+let saved='';try{saved=localStorage.getItem('portfolio-language')||''}catch{}
+let lang=[userLang,saved,(navigator.language||'en').slice(0,2),'en'].find(supported);
+function t(text){return lang==='en'?text:lexicon[text]?.[lang==='es'?0:1]??text}
+const nodes=[];const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){const node=walker.currentNode;const source=node.nodeValue.trim();if(Object.hasOwn(lexicon,source)&&!node.parentElement.closest('script,style,select'))nodes.push([node,node.nodeValue,source]);}
+let evidence=null,state='Loading evidence…';
+const embeddedEvidence = {"scenario":"Native synthetic checkout fault/recovery","environment":"local development","generated_at":"2026-12-31T01:20:34.794Z","incident_state":"resolved","events":[{"event":"triggered","at":"2026-12-31T01:20:30.792Z"},{"event":"acknowledged","at":"2026-12-31T01:20:31.764Z"},{"event":"resolved","at":"2026-12-31T01:20:33.809Z"}],"mttd_seconds":3.079,"mtta_seconds":0.969,"mttr_seconds":3.017,"notes":"One controlled scenario; not production SLO evidence. Synthetic probe, not Prometheus."};
+function render(){const locale=locales[lang];document.documentElement.lang=lang==='pt'?'pt-BR':lang;e('language').value=lang;for(const [node,original,source] of nodes)node.nodeValue=original.replace(source,t(source));document.querySelector('nav').setAttribute('aria-label',t('Navigation'));document.querySelector('.strip').setAttribute('aria-label',t('Reliability objectives'));document.querySelector('meta[name="description"]').content=t('SRE portfolio: reliability engineering, observability, incident automation and operational readiness.');
+ const numbers=document.querySelectorAll('.strip strong');numbers[0].textContent=new Intl.NumberFormat(locale,{minimumFractionDigits:1,maximumFractionDigits:1}).format(99.9)+'%';numbers[2].textContent=new Intl.NumberFormat(locale,{minimumFractionDigits:1,maximumFractionDigits:1}).format(0.1)+'%';e('result').textContent=t(state);e('timeline').replaceChildren();if(!evidence)return;e('date').textContent=new Intl.DateTimeFormat(locale,{dateStyle:'medium'}).format(new Date(evidence.generated_at));for(const k of ['mttd','mtta','mttr'])e(k).textContent=new Intl.NumberFormat(locale,{minimumFractionDigits:2,maximumFractionDigits:2}).format(Number(evidence[k+'_seconds']))+' s';for(const x of evidence.events){const row=document.createElement('div'),name=document.createElement('b'),time=document.createElement('span');const display={triggered:'Triggered',acknowledged:'Acknowledged',resolved:'Resolved'}[x.event]||x.event;name.textContent=t(display);time.textContent=new Date(x.at).toISOString().slice(11,23)+' UTC';row.append(name,time);e('timeline').append(row);}}
+e('language').addEventListener('change',()=>{lang=e('language').value;try{localStorage.setItem('portfolio-language',lang)}catch{}const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render()});
+render();
+(async()=>{try{const data=embeddedEvidence??await(await fetch('evidence/native-drill.json')).json();if(data.incident_state!=='resolved')throw Error('Drill incomplete');evidence=data;state='VERIFIED · RESOLVED';}catch{state='EVIDENCE PENDING'}render()})();
+
+</script><script>
+const sim={total:0,errors:0,lastHttp:200,fault:false,incident:'none',ticket:0,history:[]};
+const labEl=id=>document.getElementById('lab-'+id);
+function simLog(key){sim.history.unshift({key,at:new Date()});sim.history=sim.history.slice(0,12);}
+function simRender(){labEl('status').textContent=t(sim.fault?'Degraded':'Operational');labEl('status').classList.toggle('degraded',sim.fault);labEl('http').textContent=sim.lastHttp;labEl('count').textContent=sim.total;const usage=sim.total?sim.errors/sim.total/.001*100:0;labEl('budget').textContent=new Intl.NumberFormat(locales[lang],{maximumFractionDigits:1}).format(usage)+'%';labEl('ticket').textContent=sim.ticket?'INC-'+String(sim.ticket).padStart(3,'0')+' / '+t(sim.incident==='resolved'?'Resolved':sim.incident==='acked'?'Acknowledged':'Open'):'—';labEl('fault').disabled=sim.fault;labEl('ack').disabled=sim.incident!=='open';labEl('restore').disabled=!sim.fault;labEl('timeline').replaceChildren();for(const item of sim.history){const li=document.createElement('li');li.textContent=new Intl.DateTimeFormat(locales[lang],{timeStyle:'medium'}).format(item.at)+' · '+t(item.key);labEl('timeline').append(li);}}
+function simOrder(){sim.total++;sim.lastHttp=sim.fault?503:201;if(sim.fault){sim.errors++;simLog('HTTP 503 · synthetic transaction failed');}else simLog('HTTP 201 · synthetic transaction accepted');simRender();}
+labEl('order').onclick=simOrder;labEl('fault').onclick=()=>{sim.fault=true;sim.incident='open';sim.ticket++;simLog('Alert detected · incident and ticket created · simulated page');simOrder();};labEl('ack').onclick=()=>{sim.incident='acked';simLog('Primary on-call acknowledged the incident');simRender();};labEl('restore').onclick=()=>{sim.fault=false;sim.incident='resolved';simLog('Service restored · incident and ticket resolved');simOrder();};labEl('reset').onclick=()=>{Object.assign(sim,{total:0,errors:0,lastHttp:200,fault:false,incident:'none',ticket:0,history:[]});simLog('Simulation ready · no live systems connected');simRender();};
+e('language').addEventListener('change',simRender);simLog('Simulation ready · no live systems connected');simRender();
+
+</script><script>
+const topologyTools={
+ checkout:{name:'Checkout API',mark:'API',tone:'mint',kind:['Synthetic service','Servicio sintético','Serviço sintético'],status:['Validated workload','Servicio validado','Serviço validado'],desc:['Authenticated synthetic transactions, health checks, metrics and controlled failures.','Transacciones sintéticas autenticadas, health checks, métricas y fallas controladas.','Transações sintéticas autenticadas, health checks, métricas e falhas controladas.'],route:['Public simulation','Simulación pública','Simulação pública'],local:'http://127.0.0.1:8080/',public:'#lab',proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879853404'},
+ prometheus:{name:'Prometheus',mark:'P',tone:'orange',kind:['Metrics & SLOs','Métricas y SLO','Métricas e SLO'],status:['Alert lifecycle validated','Ciclo de alerta validado','Ciclo de alerta validado'],desc:['Scrapes Checkout and Blackbox, evaluates recording rules and sends alerts to Alertmanager.','Recolecta métricas de Checkout y Blackbox, evalúa reglas y envía alertas a Alertmanager.','Coleta métricas de Checkout e Blackbox, avalia regras e envia alertas ao Alertmanager.'],local:'http://127.0.0.1:9090/',proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699781302',docs:'https://github.com/carlospena-oss/sre-reliability-lab/tree/main/source/observability/prometheus'},
+ grafana:{name:'Grafana',mark:'G',tone:'orange',kind:['Dashboards & Explore','Dashboards y Explore','Dashboards e Explore'],status:['Startup validated','Arranque validado','Inicialização validada'],desc:['Visualizes metrics, logs and traces through connected data sources. Dashboard configuration is versioned.','Visualiza métricas, logs y trazas mediante fuentes de datos conectadas. Dashboard versionado.','Visualiza métricas, logs e traces por fontes conectadas. Dashboard versionado.'],local:'http://127.0.0.1:3000/',docs:'https://github.com/carlospena-oss/sre-reliability-lab/tree/main/source/observability/grafana',proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699781302'},
+ loki:{name:'Loki',mark:'L',tone:'amber',kind:['Log aggregation','Agregación de logs','Agregação de logs'],status:['Readiness validated · queries pending','Readiness validada · consultas pendientes','Readiness validada · consultas pendentes'],desc:['Stores structured service logs. Its query interface is Grafana Explore; Loki itself has no separate user portal.','Almacena logs estructurados. Se consulta desde Grafana Explore; Loki no posee un portal de usuario independiente.','Armazena logs estruturados. Consulta pelo Grafana Explore; Loki não possui portal independente.'],local:'http://127.0.0.1:3000/explore',localLabel:['Grafana Explore — logs','Grafana Explore — logs','Grafana Explore — logs'],proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879595838/job/163704778655',docs:'https://github.com/carlospena-oss/sre-reliability-lab/tree/main/source/observability/loki'},
+ alloy:{name:'Grafana Alloy',mark:'A',tone:'amber',kind:['Telemetry collector','Recolector de telemetría','Coletor de telemetria'],status:['Readiness validated','Readiness validada','Readiness validada'],desc:['Collects application logs and forwards them to Loki. Its internal status interface is not published; explore resulting logs in Grafana.','Recolecta logs de la aplicación y los envía a Loki. Su interfaz interna no se publica; consulta los logs en Grafana.','Coleta logs da aplicação e os envia ao Loki. A interface interna não é publicada; consulte os logs no Grafana.'],local:'http://127.0.0.1:3000/explore',localLabel:['Grafana Explore — logs','Grafana Explore — logs','Grafana Explore — logs'],proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879595838/job/163704778655',docs:'https://github.com/carlospena-oss/sre-reliability-lab/tree/main/source/observability/alloy'},
+ tempo:{name:'Tempo',mark:'T',tone:'violet',kind:['Distributed traces','Trazas distribuidas','Rastreamento distribuído'],status:['Readiness validated · queries pending','Readiness validada · consultas pendientes','Readiness validada · consultas pendentes'],desc:['Receives OTLP spans. Search trace IDs and inspect request duration in Grafana Explore; trace ingestion remains to be verified.','Recibe spans OTLP. Busca trace IDs y analiza duración en Grafana Explore; falta validar la ingestión.','Recebe spans OTLP. Busque trace IDs e analise a duração no Grafana Explore; ingestão ainda por validar.'],local:'http://127.0.0.1:3000/explore',localLabel:['Grafana Explore — traces','Grafana Explore — trazas','Grafana Explore — traces'],proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879595838/job/163704778655',docs:'https://github.com/carlospena-oss/sre-reliability-lab/tree/main/source/observability/tempo'},
+ alertmanager:{name:'Alertmanager',mark:'AM',tone:'orange',kind:['Alert routing','Enrutamiento de alertas','Roteamento de alertas'],status:['Alert lifecycle validated','Ciclo de alerta validado','Ciclo de alerta validado'],desc:['Groups and routes incident alerts to Incident Hub; recovery notifications synchronize ticket state.','Agrupa y enruta alertas hacia Incident Hub; la recuperación sincroniza el estado del ticket.','Agrupa e encaminha alertas ao Incident Hub; a recuperação sincroniza o estado do chamado.'],local:'http://127.0.0.1:9093/',docs:'https://github.com/carlospena-oss/sre-reliability-lab/tree/main/source/observability/alertmanager',proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699781302'},
+ zabbix:{name:'Zabbix',mark:'Z',tone:'red',kind:['Synthetic monitoring','Monitoreo sintético','Monitoramento sintético'],status:['HTTP 200 probe validated','Sonda HTTP 200 validada','Teste HTTP 200 validado'],desc:['Independent infrastructure and HTTP monitoring. The event adapter is provided; end-to-end vendor alert integration is pending.','Monitoreo independiente de infraestructura y HTTP. Adaptador de eventos incluido; integración completa pendiente.','Monitoramento independente de infraestrutura e HTTP. Adaptador de eventos incluído; integração completa pendente.'],local:'http://127.0.0.1:8082/',proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879503304/job/163704473922'},
+ pandora:{name:'Pandora FMS',mark:'PF',tone:'green',kind:['Independent monitoring','Monitoreo independiente','Monitoramento independente'],status:['Isolated startup validated','Arranque aislado validado','Inicialização isolada validada'],desc:['Separate Pandora Open deployment. The console is available only after provision and private tunnel; event integration is pending.','Despliegue separado de Pandora Open. Su consola requiere aprovisionamiento y túnel privado; integración de eventos pendiente.','Implantação separada do Pandora Open. Console exige provisionamento e túnel privado; integração de eventos pendente.'],local:'http://127.0.0.1:8081/',proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879145535'},
+ hub:{name:'Incident Hub',mark:'IH',tone:'mint',kind:['Incident command & paging','Gestión de incidentes y guardias','Gestão de incidentes e plantão'],status:['Incident lifecycle validated','Ciclo de incidentes validado','Ciclo de incidentes validado'],desc:['Native console for incidents, requests, configuration items, KPIs and simulated notifications. Private token required; no external phone or SMS paging.','Consola nativa de incidentes, solicitudes, CI, KPI y notificaciones simuladas. Requiere token privado; sin avisos telefónicos o SMS reales.','Console nativo de incidentes, solicitações, itens de configuração, KPIs e notificações simuladas. Token privado; sem avisos por telefone ou SMS reais.'],local:'http://127.0.0.1:8090/console',public:'#lab',route:['Public incident simulation','Simulación pública de incidentes','Simulação pública de incidentes'],docs:'https://github.com/carlospena-oss/sre-reliability-lab/blob/main/source/docs/NATIVE-API.md',proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52878083647/job/163699781302'},
+ glpi:{name:'GLPI',mark:'GL',tone:'blue',kind:['ITSM & CMDB','ITSM y CMDB','ITSM e CMDB'],status:['Startup validated','Arranque validado','Inicialização validada'],desc:['Service desk, requests, incidents and configuration management. API bridge and inventory template supplied; live synchronization remains pending.','Mesa de servicios, solicitudes, incidentes y gestión de configuración. Puente API y plantilla de inventario incluidos; sincronización real pendiente.','Central de serviços, solicitações, incidentes e gestão de configuração. Ponte API e modelo de inventário fornecidos; sincronização real pendente.'],local:'http://127.0.0.1:8083/',proof:'https://github.com/carlospena-oss/sre-reliability-lab/actions/runs/52879503304/job/163704474261'}
+};
+const topologyText={title:['Interactive service topology','Topología interactiva del servicio','Topologia interativa do serviço'],sub:['Select a component to inspect its role, verified evidence and private portal.','Selecciona un componente para consultar su función, evidencia verificada y portal privado.','Selecione um componente para consultar sua função, evidências verificadas e portal privado.'],workload:['Service monitored','Servicio monitorizado','Serviço monitorado'],collect:['Collection & independent monitoring','Recolección y monitoreo independiente','Coleta e monitoramento independente'],signals:['Telemetry & visualization','Telemetría y visualización','Telemetria e visualização'],response:['Incident response & ITSM','Respuesta a incidentes e ITSM','Resposta a incidentes e ITSM'],infra:['Infrastructure · private, no portal links','Infraestructura · privada, sin enlaces a portales','Infraestrutura · privada, sem links de portais'],access:['Private access only','Acceso exclusivamente privado','Acesso exclusivamente privado'],portal:['Open local portal','Abrir portal local','Abrir portal local'],evidence:['View CI evidence','Ver evidencia CI','Ver evidências CI'],config:['View configuration','Ver configuración','Ver configuração'],notice:['The public site does not connect to a persistent backend. Portal links use loopback and require the downloaded stack or an authorized private tunnel. Never expose management ports publicly.','El sitio público no está conectado a un backend permanente. Los portales apuntan a loopback y requieren el stack instalado o un túnel privado autorizado. No exponer puertos administrativos a Internet.','O site público não está conectado a um backend permanente. Os portais apontam para loopback e exigem o stack instalado ou um túnel privado autorizado. Não exponha portas administrativas à Internet.'],trace:['Checkout → Alloy → Loki · Checkout → Tempo · Prometheus / Loki / Tempo → Grafana','Checkout → Alloy → Loki · Checkout → Tempo · Prometheus / Loki / Tempo → Grafana','Checkout → Alloy → Loki · Checkout → Tempo · Prometheus / Loki / Tempo → Grafana'],alert:['Prometheus → Alertmanager → Incident Hub; Zabbix / Pandora → adapter → Hub (planned); Hub → GLPI (manual bridge).','Prometheus → Alertmanager → Incident Hub; Zabbix / Pandora → adaptador → Hub (previsto); Hub → GLPI (puente manual).','Prometheus → Alertmanager → Incident Hub; Zabbix / Pandora → adaptador → Hub (planejado); Hub → GLPI (ponte manual).'],guide:['Private deployment guide','Guía de acceso privado','Guia de acesso privado']};
+const tr=a=>a[lang==='es'?1:lang==='pt'?2:0];
+let currentTool='grafana';
+const topoRoot=document.getElementById('service-topology');
+function topoElement(tag,cls,content){const el=document.createElement(tag);if(cls)el.className=cls;if(content)el.textContent=content;return el;}
+// Vendor-published brand assets; labels remain usable if a remote image is unavailable.
+const toolLogos={
+ grafana:'https://a-us.storyblok.com/f/1022730/39x43/06daa7cac6/oss-logo-grafana-spiral.svg',
+ loki:'https://a-us.storyblok.com/f/1022730/37x43/724d595198/oss-logo-loki.svg',
+ tempo:'https://a-us.storyblok.com/f/1022730/245x200/a19de2716d/oss-tempo.png',
+ alloy:'https://a-us.storyblok.com/f/1022730/b9325022c9/oss-alloy-logo.svg',
+ prometheus:'https://a-us.storyblok.com/f/1022730/4559e437ea/oss-prometheus-prom-logo-lg.svg',
+ alertmanager:'https://a-us.storyblok.com/f/1022730/4559e437ea/oss-prometheus-prom-logo-lg.svg',
+ zabbix:'https://assets.zabbix.com/img/logo/zabbix.svg',
+ pandora:'https://pandorafms.com/wp-content/uploads/2025/06/Isotipo-150x150.png',
+ glpi:'https://www.glpi-project.org/wp-content/uploads/2025/10/cropped-glpi-logo-ig-192x192.png'
+};
+function toolIcon(key){const item=topologyTools[key],url=toolLogos[key];const frame=topoElement('span','topo-icon tone-'+item.tone,item.mark);frame.setAttribute('aria-hidden','true');if(!url)return frame;frame.classList.add('has-brand','brand-'+key);const image=document.createElement('img');image.alt='';image.referrerPolicy='no-referrer';image.src=url;image.decoding='async';image.addEventListener('error',()=>{frame.classList.remove('has-brand');frame.replaceChildren(document.createTextNode(item.mark));},{once:true});frame.replaceChildren(image);return frame;}
+function topoLink(label,url,cls='topo-link'){const a=topoElement('a',cls,label);a.href=url;if(!url.startsWith('#')){a.target='_blank';a.rel='noopener noreferrer';}return a;}
+function showTool(key,focus=false){currentTool=key;for(const n of topoRoot.querySelectorAll('[data-tool]'))n.setAttribute('aria-pressed',String(n.dataset.tool===key));const item=topologyTools[key];const d=topoRoot.querySelector('.topo-inspector');d.replaceChildren();const header=topoElement('div','topo-detail-heading');header.append(toolIcon(key),topoElement('h3','',item.name));d.append(header,topoElement('p','topo-status',tr(item.status)),topoElement('p','topo-description',tr(item.desc)));const access=topoElement('div','topo-access');access.append(topoElement('small','',tr(topologyText.access)),topoElement('code','',item.local));d.append(access);const actions=topoElement('div','topo-actions');actions.append(topoLink(tr(item.localLabel||topologyText.portal),item.local,'topo-link primary-link'));if(item.public)actions.append(topoLink(tr(item.route),item.public));if(item.proof)actions.append(topoLink(tr(topologyText.evidence),item.proof));if(item.docs)actions.append(topoLink(tr(topologyText.config),item.docs));d.append(actions,topoElement('p','topo-notice',tr(topologyText.notice)),topoLink(tr(topologyText.guide),'https://github.com/carlospena-oss/sre-reliability-lab/blob/main/source/README.md'));if(focus)d.focus({preventScroll:true});}
+function topoRender(){topoRoot.replaceChildren();const title=topoElement('div','topo-title');title.append(topoElement('h3','',tr(topologyText.title)),topoElement('p','',tr(topologyText.sub)));topoRoot.append(title);const grid=topoElement('div','topo-layout'),map=topoElement('div','topo-map');const layers=[['workload',['checkout']],['collect',['prometheus','alloy','zabbix','pandora']],['signals',['loki','tempo','grafana']],['response',['alertmanager','hub','glpi']]];for(const [i,[group,keys]] of layers.entries()){if(i)map.append(topoElement('div','topo-connector','↓'));const layer=topoElement('div','topo-layer');layer.append(topoElement('span','topo-layer-label',tr(topologyText[group])));const nodes=topoElement('div','topo-nodes');for(const key of keys){const item=topologyTools[key],b=topoElement('button','topo-node');b.type='button';b.dataset.tool=key;b.setAttribute('aria-pressed',String(key===currentTool));b.append(toolIcon(key),topoElement('strong','',item.name),topoElement('small','',tr(item.kind)));b.onclick=()=>showTool(key);nodes.append(b);}layer.append(nodes);map.append(layer);if(group==='signals')map.append(topoElement('div','topo-flow',tr(topologyText.trace)));if(group==='response')map.append(topoElement('div','topo-flow',tr(topologyText.alert)));}const infra=topoElement('div','topo-infra');infra.append(topoElement('span','topo-layer-label',tr(topologyText.infra)));const tags=topoElement('div','topo-infra-tags');for(const name of ['Cloud VM / Linux','Docker Compose','Kubernetes / K3s','Private network','Persistent storage'])tags.append(topoElement('span','',name));infra.append(tags);map.append(infra);const detail=topoElement('aside','topo-inspector');detail.setAttribute('aria-live','polite');detail.tabIndex=-1;grid.append(map,detail);topoRoot.append(grid);showTool(currentTool);}
+e('language').addEventListener('change',topoRender);topoRender();
+
+</script></body></html>
+

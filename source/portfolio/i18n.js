@@ -4,7 +4,7 @@ const lexicon={
  'Evidence':['Evidencia','Evidências'],
  'Roadmap':['Hoja de ruta','Plano de evolução'],
  'Language':['Idioma','Idioma'],
- 'ENGINEERING PORTFOLIO / 01':['PORTAFOLIO DE INGENIERÍA','PORTFÓLIO DE ENGENHARIA'],
+ 'ENGINEERING PORTFOLIO':['PORTAFOLIO DE INGENIERÍA','PORTFÓLIO DE ENGENHARIA'],
  'Reliability is':['Confiabilidad','Confiabilidade'],
  'by design.':['desde el diseño.','desde a concepção.'],
  'An end-to-end reliability engineering lab for a synthetic checkout service — combining observability, incident response, service ownership and cloud-native delivery.':['Un laboratorio integral de ingeniería de confiabilidad para un servicio de compras sintético, que combina observabilidad, gestión de incidentes, responsabilidad sobre los servicios y despliegue cloud native.','Um laboratório completo de engenharia de confiabilidade para um serviço de checkout sintético, combinando observabilidade, gestão de incidentes, responsabilidade pelos serviços e entrega cloud native.'],
@@ -281,3 +281,4 @@ function render(){const locale=locales[lang];document.documentElement.lang=lang=
 e('language').addEventListener('change',()=>{lang=e('language').value;try{localStorage.setItem('portfolio-language',lang)}catch{}const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);render()});
 render();
 (async()=>{try{const data=embeddedEvidence??await(await fetch('evidence/native-drill.json')).json();if(data.incident_state!=='resolved')throw Error('Drill incomplete');evidence=data;state='VERIFIED · RESOLVED';}catch{state='EVIDENCE PENDING'}render()})();
+
